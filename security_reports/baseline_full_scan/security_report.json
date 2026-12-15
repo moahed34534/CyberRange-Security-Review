@@ -1,0 +1,2030 @@
+{
+  "meta": {
+    "tool": "CyberRange Security Review Agent",
+    "version": "1.0.0",
+    "mode": "full-scan (not PR-scoped)",
+    "generated_at": "2026-12-11 23:17 UTC",
+    "base": "",
+    "head": "",
+    "repository": "",
+    "pull_request": "",
+    "human_review_required": true,
+    "agent_modifies_code": false
+  },
+  "summary": {
+    "changed_files": 3,
+    "changed_lines": 331,
+    "raw_scanner_results": 41,
+    "findings_after_correlation": 20,
+    "by_severity_excluding_likely_fp": {
+      "critical": 2,
+      "high": 4,
+      "medium": 5,
+      "low": 7,
+      "info": 0
+    },
+    "actionable": 12,
+    "needs_review": 6,
+    "likely_false_positive": 2,
+    "suppressed_by_approved_fp": 0,
+    "dropped_outside_changed_lines": {}
+  },
+  "scanners": [
+    {
+      "name": "bandit",
+      "status": "ok",
+      "detail": "",
+      "version": "bandit 1.9.4",
+      "files": [
+        "app.py",
+        "tests/test_smoke.py"
+      ],
+      "raw_count": 5,
+      "duration_s": 0.15
+    },
+    {
+      "name": "semgrep",
+      "status": "ok",
+      "detail": "",
+      "version": "",
+      "files": [
+        "app.py",
+        "tests/test_smoke.py"
+      ],
+      "raw_count": 23,
+      "duration_s": 1.46
+    },
+    {
+      "name": "pip-audit",
+      "status": "ok",
+      "detail": "",
+      "version": "pip-audit 2.10.1",
+      "files": [
+        "requirements.txt"
+      ],
+      "raw_count": 13,
+      "duration_s": 0.35
+    }
+  ],
+  "coverage": [
+    {
+      "file": "app.py",
+      "changed_lines": 320,
+      "scanned_by": [
+        "bandit",
+        "semgrep"
+      ]
+    },
+    {
+      "file": "requirements.txt",
+      "changed_lines": 3,
+      "scanned_by": [
+        "pip-audit"
+      ]
+    },
+    {
+      "file": "tests/test_smoke.py",
+      "changed_lines": 8,
+      "scanned_by": [
+        "bandit",
+        "semgrep"
+      ]
+    }
+  ],
+  "not_scanned": [],
+  "coverage_gaps": [],
+  "false_positive_store": {
+    "source": "working tree file `false_positives.json`",
+    "entries": 0,
+    "usable": 0,
+    "warnings": []
+  },
+  "findings": [
+    {
+      "id": "SR-001",
+      "title": "SQL injection in `login()`",
+      "file": "app.py",
+      "line": 142,
+      "end_line": 143,
+      "vuln_class": "sql_injection",
+      "cwe": [
+        89
+      ],
+      "sources": [
+        {
+          "scanner": "bandit",
+          "rule_id": "B608",
+          "severity": "medium",
+          "confidence": "low",
+          "message": "Possible SQL injection vector through string-based query construction.",
+          "line": 142,
+          "end_line": 142,
+          "cwe": [
+            89
+          ],
+          "snippet": "141         # Search by username or email.\n142         sql = \"SELECT * FROM users WHERE username = '%s' OR email = '%s'\" % (identity, identity)\n143         user=db().execute(sql).fetchone()",
+          "extra": {
+            "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html"
+          }
+        },
+        {
+          "scanner": "semgrep",
+          "rule_id": "home.claude.CyberRange.security_agent.rules.cyberrange.sqli.string-built-query",
+          "severity": "medium",
+          "confidence": "medium",
+          "message": "SQL statement is built with string formatting instead of bound parameters.",
+          "line": 142,
+          "end_line": 143,
+          "cwe": [
+            89
+          ],
+          "snippet": "requires login",
+          "extra": {
+            "rule": "string-built-query"
+          }
+        },
+        {
+          "scanner": "semgrep",
+          "rule_id": "home.claude.CyberRange.security_agent.rules.cyberrange.sqli.non-literal-query",
+          "severity": "low",
+          "confidence": "low",
+          "message": "execute() receives a non-literal SQL value; confirm it is a constant or fully parameterised.",
+          "line": 143,
+          "end_line": 143,
+          "cwe": [
+            89
+          ],
+          "snippet": "requires login",
+          "extra": {
+            "rule": "non-literal-query"
+          }
+        },
+        {
+          "scanner": "semgrep",
+          "rule_id": "home.claude.CyberRange.security_agent.rules.cyberrange.sqli.tainted-query",
+          "severity": "high",
+          "confidence": "high",
+          "message": "Request data flows into the SQL text passed to execute() (taint analysis).",
+          "line": 143,
+          "end_line": 143,
+          "cwe": [
+            89
+          ],
+          "snippet": "requires login",
+          "extra": {
+            "rule": "tainted-query"
+          }
+        }
+      ],
+      "related_ids": [],
+      "code": "sql = \"SELECT * FROM users WHERE username = '%s' OR email = '%s'\" % (identity, identity) user=db().execute(sql).fetchone()",
+      "verdict": "actionable",
+      "severity": "critical",
+      "confidence": "high",
+      "severity_rationale": [
+        "Base severity for SQL injection is high.",
+        "+1: attacker input reaches the sink and the route needs no authentication."
+      ],
+      "confidence_rationale": [
+        "Highest scanner confidence is high (0.75).",
+        "+0.10: 2 independent scanners agree (bandit, semgrep).",
+        "+0.15: our own code-context analysis traced attacker input to the sink.",
+        "Final score 0.97."
+      ],
+      "stride": [
+        {
+          "category": "Spoofing",
+          "reasoning": "The injected query is part of authentication, so the attacker can log in as another user without their password."
+        },
+        {
+          "category": "Tampering",
+          "reasoning": "Attacker-controlled text becomes part of the SQL statement, so the attacker can change what the query does (read, modify or delete rows)."
+        },
+        {
+          "category": "Information Disclosure",
+          "reasoning": "UNION/boolean/error-based payloads can read tables the endpoint was never meant to expose (password hashes, flags)."
+        }
+      ],
+      "evidence": [
+        "Reachable by: no login required (anonymous request) (route `/login`)",
+        "Query is built by string formatting at line 142: `sql = \"SELECT * FROM users WHERE username = '%s' OR email = '%s'\" % (identity, identity)`",
+        "Attacker-controlled input is interpolated into the SQL text -> line 139: request data: identity=request.form.get(\"identity\",\"\").strip(); line 139: request data: identity=request.form.get(\"identity\",\"\").strip()"
+      ],
+      "explanation": "Reported by bandit, semgrep (bandit:B608, semgrep:string-built-query, semgrep:non-literal-query, semgrep:tainted-query). Validated against the surrounding code: this looks like a real issue.",
+      "impact": "Read or modify any data in the database and, when the query is used for authentication, bypass login.",
+      "remediation": "Use bound parameters (`db.execute(\"... WHERE x = ?\", (value,))`). Never build SQL with %, f-strings, + or .format().",
+      "review_status": "pending human review",
+      "fingerprint": "37c0a3ba0964f8d6",
+      "suppression": null
+    },
+    {
+      "id": "SR-002",
+      "title": "Privilege field accepted from the request (mass assignment) in `profile()`",
+      "file": "app.py",
+      "line": 239,
+      "end_line": 239,
+      "vuln_class": "mass_assignment",
+      "cwe": [
+        269,
+        915
+      ],
+      "sources": [
+        {
+          "scanner": "semgrep",
+          "rule_id": "home.claude.CyberRange.security_agent.rules.cyberrange.authz.privileged-field-from-request",
+          "severity": "high",
+          "confidence": "medium",
+          "message": "A privilege-bearing field is read from the request; check it cannot be set by the caller (mass assignment).",
+          "line": 239,
+          "end_line": 239,
+          "cwe": [
+            915,
+            269
+          ],
+          "snippet": "requires login",
+          "extra": {
+            "rule": "privileged-field-from-request"
+          }
+        }
+      ],
+      "related_ids": [],
+      "code": "role=request.form.get(\"role\"); email=request.form.get(\"email\",\"\")",
+      "verdict": "actionable",
+      "severity": "critical",
+      "confidence": "medium",
+      "severity_rationale": [
+        "Base severity for Privilege field accepted from the request (mass assignment) is critical.",
+        "Attacker-controlled input reaches the sink (no change)."
+      ],
+      "confidence_rationale": [
+        "Highest scanner confidence is medium (0.55).",
+        "+0.15: our own code-context analysis traced attacker input to the sink.",
+        "Final score 0.70."
+      ],
+      "stride": [
+        {
+          "category": "Elevation of Privilege",
+          "reasoning": "The caller supplies their own role/privilege value and the server stores it with no authorisation check, so any user can promote themselves."
+        }
+      ],
+      "evidence": [
+        "Reachable by: any logged-in user (route `/profile`)",
+        "`email` comes from the request (line 239) and is written to the database at line 241 with no authorisation check on the caller.",
+        "No allow-list, role comparison or `abort(403)` found for this value."
+      ],
+      "explanation": "Reported by semgrep (semgrep:privileged-field-from-request). Validated against the surrounding code: this looks like a real issue.",
+      "impact": "Any authenticated user can grant themselves admin/author rights.",
+      "remediation": "Never read role/privilege fields from user input. Update only an allow-list of safe fields, and change roles through an admin-only endpoint with an explicit authorisation check.",
+      "review_status": "pending human review",
+      "fingerprint": "ea455b567774b7fe",
+      "suppression": null
+    },
+    {
+      "id": "SR-003",
+      "title": "Hard-coded secret or credential",
+      "file": "app.py",
+      "line": 7,
+      "end_line": 7,
+      "vuln_class": "hardcoded_secret",
+      "cwe": [
+        321,
+        798
+      ],
+      "sources": [
+        {
+          "scanner": "semgrep",
+          "rule_id": "home.claude.CyberRange.security_agent.rules.cyberrange.secrets.flask-secret-key-literal",
+          "severity": "high",
+          "confidence": "high",
+          "message": "Flask SECRET_KEY has a hard-coded literal value or literal fallback.",
+          "line": 7,
+          "end_line": 7,
+          "cwe": [
+            798,
+            321
+          ],
+          "snippet": "requires login",
+          "extra": {
+            "rule": "flask-secret-key-literal"
+          }
+        }
+      ],
+      "related_ids": [],
+      "code": "app.config[\"SECRET_KEY\"] = os.environ.get(\"SECRET_KEY\", \"cyberrange-dev-secret-change-me\")",
+      "verdict": "actionable",
+      "severity": "high",
+      "confidence": "high",
+      "severity_rationale": [
+        "Base severity for Hard-coded secret or credential is high."
+      ],
+      "confidence_rationale": [
+        "Highest scanner confidence is high (0.75).",
+        "Final score 0.75."
+      ],
+      "stride": [
+        {
+          "category": "Information Disclosure",
+          "reasoning": "The secret is stored in source control, so anyone with repository or source access (including via a file-read bug) learns it."
+        },
+        {
+          "category": "Spoofing",
+          "reasoning": "A known signing key / credential lets an attacker forge sessions or authenticate as someone else."
+        }
+      ],
+      "evidence": [
+        "The key is read from the environment but falls back to a literal committed in source; if the variable is missing the app silently runs with a publicly known key.",
+        "Code: `app.config[\"SECRET_KEY\"] = os.environ.get(\"SECRET_KEY\", \"cyberrange-dev-secret-change-me\")`"
+      ],
+      "explanation": "Reported by semgrep (semgrep:flask-secret-key-literal). Validated against the surrounding code: this looks like a real issue.",
+      "impact": "Anyone who can read the code can forge Flask session cookies or reuse the credential.",
+      "remediation": "Load secrets from the environment or a secret store and fail closed when missing (`os.environ[\"SECRET_KEY\"]`, no default). Rotate any value that was committed.",
+      "review_status": "pending human review",
+      "fingerprint": "909673cf1da6aa32",
+      "suppression": null
+    },
+    {
+      "id": "SR-004",
+      "title": "SQL injection in `search()`",
+      "file": "app.py",
+      "line": 258,
+      "end_line": 259,
+      "vuln_class": "sql_injection",
+      "cwe": [
+        89
+      ],
+      "sources": [
+        {
+          "scanner": "bandit",
+          "rule_id": "B608",
+          "severity": "medium",
+          "confidence": "low",
+          "message": "Possible SQL injection vector through string-based query construction.",
+          "line": 258,
+          "end_line": 258,
+          "cwe": [
+            89
+          ],
+          "snippet": "257     q=request.args.get(\"q\",\"\")\n258     sql=f\"SELECT id,title,category,points FROM challenges WHERE title LIKE '%{q}%' OR category LIKE '%{q}%'\"\n259     rows=db().execute(sql).fetchall()",
+          "extra": {
+            "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html"
+          }
+        },
+        {
+          "scanner": "semgrep",
+          "rule_id": "home.claude.CyberRange.security_agent.rules.cyberrange.sqli.string-built-query",
+          "severity": "medium",
+          "confidence": "medium",
+          "message": "SQL statement is built with string formatting instead of bound parameters.",
+          "line": 258,
+          "end_line": 259,
+          "cwe": [
+            89
+          ],
+          "snippet": "requires login",
+          "extra": {
+            "rule": "string-built-query"
+          }
+        },
+        {
+          "scanner": "semgrep",
+          "rule_id": "home.claude.CyberRange.security_agent.rules.cyberrange.sqli.non-literal-query",
+          "severity": "low",
+          "confidence": "low",
+          "message": "execute() receives a non-literal SQL value; confirm it is a constant or fully parameterised.",
+          "line": 259,
+          "end_line": 259,
+          "cwe": [
+            89
+          ],
+          "snippet": "requires login",
+          "extra": {
+            "rule": "non-literal-query"
+          }
+        },
+        {
+          "scanner": "semgrep",
+          "rule_id": "home.claude.CyberRange.security_agent.rules.cyberrange.sqli.tainted-query",
+          "severity": "high",
+          "confidence": "high",
+          "message": "Request data flows into the SQL text passed to execute() (taint analysis).",
+          "line": 259,
+          "end_line": 259,
+          "cwe": [
+            89
+          ],
+          "snippet": "requires login",
+          "extra": {
+            "rule": "tainted-query"
+          }
+        }
+      ],
+      "related_ids": [
+        "SR-007"
+      ],
+      "code": "sql=f\"SELECT id,title,category,points FROM challenges WHERE title LIKE '%{q}%' OR category LIKE '%{q}%'\" rows=db().execute(sql).fetchall()",
+      "verdict": "actionable",
+      "severity": "high",
+      "confidence": "high",
+      "severity_rationale": [
+        "Base severity for SQL injection is high.",
+        "Attacker-controlled input reaches the sink (no change)."
+      ],
+      "confidence_rationale": [
+        "Highest scanner confidence is high (0.75).",
+        "+0.10: 2 independent scanners agree (bandit, semgrep).",
+        "+0.15: our own code-context analysis traced attacker input to the sink.",
+        "Final score 0.97."
+      ],
+      "stride": [
+        {
+          "category": "Tampering",
+          "reasoning": "Attacker-controlled text becomes part of the SQL statement, so the attacker can change what the query does (read, modify or delete rows)."
+        },
+        {
+          "category": "Information Disclosure",
+          "reasoning": "UNION/boolean/error-based payloads can read tables the endpoint was never meant to expose (password hashes, flags)."
+        }
+      ],
+      "evidence": [
+        "Reachable by: any logged-in user (route `/search`)",
+        "Query is built by string formatting at line 258: `sql=f\"SELECT id,title,category,points FROM challenges WHERE title LIKE '%{q}%' OR category LIKE '%{q}%'\"`",
+        "Attacker-controlled input is interpolated into the SQL text -> line 257: request data: q=request.args.get(\"q\",\"\"); line 257: request data: q=request.args.get(\"q\",\"\")"
+      ],
+      "explanation": "Reported by bandit, semgrep (bandit:B608, semgrep:string-built-query, semgrep:non-literal-query, semgrep:tainted-query). Validated against the surrounding code: this looks like a real issue.",
+      "impact": "Read or modify any data in the database and, when the query is used for authentication, bypass login.",
+      "remediation": "Use bound parameters (`db.execute(\"... WHERE x = ?\", (value,))`). Never build SQL with %, f-strings, + or .format().",
+      "review_status": "pending human review",
+      "fingerprint": "b86b56c13bdc1411",
+      "suppression": null
+    },
+    {
+      "id": "SR-005",
+      "title": "Server-side template injection in `page()`",
+      "file": "app.py",
+      "line": 29,
+      "end_line": 29,
+      "vuln_class": "ssti",
+      "cwe": [
+        1336
+      ],
+      "sources": [
+        {
+          "scanner": "semgrep",
+          "rule_id": "home.claude.CyberRange.security_agent.rules.cyberrange.ssti.render-template-string-nonliteral",
+          "severity": "medium",
+          "confidence": "medium",
+          "message": "render_template_string() is called with a template source that is not a string literal.",
+          "line": 29,
+          "end_line": 29,
+          "cwe": [
+            1336
+          ],
+          "snippet": "requires login",
+          "extra": {
+            "rule": "render-template-string-nonliteral"
+          }
+        }
+      ],
+      "related_ids": [],
+      "code": "return render_template_string(LAYOUT, body=render_template_string(body, **kwargs))",
+      "verdict": "actionable",
+      "severity": "high",
+      "confidence": "medium",
+      "severity_rationale": [
+        "Base severity for Server-side template injection is high.",
+        "Attacker-controlled input reaches the sink (no change)."
+      ],
+      "confidence_rationale": [
+        "Highest scanner confidence is medium (0.55).",
+        "+0.15: our own code-context analysis traced attacker input to the sink.",
+        "Final score 0.70."
+      ],
+      "stride": [
+        {
+          "category": "Tampering",
+          "reasoning": "Data that reaches the template engine is executed as template code, letting the attacker change server-side behaviour."
+        },
+        {
+          "category": "Elevation of Privilege",
+          "reasoning": "Jinja expressions can reach Python objects (config, os), which commonly leads to secret disclosure and code execution on the server."
+        },
+        {
+          "category": "Information Disclosure",
+          "reasoning": "`{{ config }}` style payloads expose SECRET_KEY and other server configuration."
+        }
+      ],
+      "evidence": [
+        "Reachable by: not a route handler (helper function).",
+        "Template source is the parameter `body` of helper `page()`; the risk depends on its call sites.",
+        "Call sites: 5 pass a literal, 6 pass built strings.",
+        "Request data reaches the template source at call site line(s) 260 (attacker can submit `{{...}}` expressions).",
+        "2 render_template_string() calls on these lines were assessed; the riskiest verdict is reported."
+      ],
+      "explanation": "Reported by semgrep (semgrep:render-template-string-nonliteral). Validated against the surrounding code: this looks like a real issue.",
+      "impact": "Disclosure of server configuration (including SECRET_KEY) and potentially remote code execution.",
+      "remediation": "Never pass user- or data-derived text as the *template source*. Use a fixed template and pass data as variables: `render_template_string(FIXED, value=value)`.",
+      "review_status": "pending human review",
+      "fingerprint": "abd519d57d6795bc",
+      "suppression": null
+    },
+    {
+      "id": "SR-006",
+      "title": "Path traversal in `challenge_file()`",
+      "file": "app.py",
+      "line": 252,
+      "end_line": 252,
+      "vuln_class": "path_traversal",
+      "cwe": [
+        22
+      ],
+      "sources": [
+        {
+          "scanner": "semgrep",
+          "rule_id": "home.claude.CyberRange.security_agent.rules.cyberrange.path.send-file-dynamic",
+          "severity": "medium",
+          "confidence": "medium",
+          "message": "send_file() is called with a computed path; check it cannot leave the intended directory.",
+          "line": 252,
+          "end_line": 252,
+          "cwe": [
+            22
+          ],
+          "snippet": "requires login",
+          "extra": {
+            "rule": "send-file-dynamic"
+          }
+        }
+      ],
+      "related_ids": [],
+      "code": "return send_file(path,as_attachment=True)",
+      "verdict": "actionable",
+      "severity": "high",
+      "confidence": "medium",
+      "severity_rationale": [
+        "Base severity for Path traversal is high.",
+        "Attacker-controlled input reaches the sink (no change)."
+      ],
+      "confidence_rationale": [
+        "Highest scanner confidence is medium (0.55).",
+        "+0.15: our own code-context analysis traced attacker input to the sink.",
+        "Final score 0.70."
+      ],
+      "stride": [
+        {
+          "category": "Information Disclosure",
+          "reasoning": "A user-controlled path segment can point outside the intended folder and download source code, the database or secrets."
+        }
+      ],
+      "evidence": [
+        "Reachable by: any logged-in user (route `/challenge-file/<path:filename>`)",
+        "Attacker-controlled path reaches send_file() -> line 249: route parameter <path:filename> (attacker-chosen string)",
+        "No `send_from_directory`, `secure_filename` or realpath+prefix check found.",
+        "`os.path.exists()` only checks existence; it does not restrict the directory, so it is not a mitigation."
+      ],
+      "explanation": "Reported by semgrep (semgrep:send-file-dynamic). Validated against the surrounding code: this looks like a real issue.",
+      "impact": "Arbitrary file read from the server (source code, SQLite database, configuration).",
+      "remediation": "Use `flask.send_from_directory(BASE, filename)` (it enforces containment) or resolve with `os.path.realpath` and verify it starts with the allowed base directory.",
+      "review_status": "pending human review",
+      "fingerprint": "528623d08f123d61",
+      "suppression": null
+    },
+    {
+      "id": "SR-007",
+      "title": "Cross-site scripting / unescaped HTML in `search()`",
+      "file": "app.py",
+      "line": 260,
+      "end_line": 261,
+      "vuln_class": "xss",
+      "cwe": [
+        79,
+        1336
+      ],
+      "sources": [
+        {
+          "scanner": "semgrep",
+          "rule_id": "home.claude.CyberRange.security_agent.rules.cyberrange.xss.tainted-html-sink",
+          "severity": "high",
+          "confidence": "high",
+          "message": "Request data is concatenated into HTML/template text passed to page() / render_template_string().",
+          "line": 260,
+          "end_line": 261,
+          "cwe": [
+            79,
+            1336
+          ],
+          "snippet": "requires login",
+          "extra": {
+            "rule": "tainted-html-sink"
+          }
+        }
+      ],
+      "related_ids": [
+        "SR-004"
+      ],
+      "code": "return page(\"<h1>Search</h1><form><input name=q value='\"+q+\"'><button>Search</button></form><ul>\"+ \"\".join(f\"<li><a href=/challenge/{r['id']}>{r['title']}</a></li>\" for r in rows)+\"</ul>\")",
+      "verdict": "actionable",
+      "severity": "medium",
+      "confidence": "high",
+      "severity_rationale": [
+        "Base severity for Cross-site scripting / unescaped HTML is medium.",
+        "Attacker-controlled input reaches the sink (no change)."
+      ],
+      "confidence_rationale": [
+        "Highest scanner confidence is high (0.75).",
+        "+0.15: our own code-context analysis traced attacker input to the sink.",
+        "Final score 0.90."
+      ],
+      "stride": [
+        {
+          "category": "Tampering",
+          "reasoning": "Injected markup changes the page other users see and run, altering application behaviour in their browser."
+        },
+        {
+          "category": "Spoofing",
+          "reasoning": "Script running in a victim's session can act as that victim (steal the session, submit forms)."
+        }
+      ],
+      "evidence": [
+        "Reachable by: any logged-in user (route `/search`)",
+        "Request data reaches HTML/template text without escaping -> line 257: request data: q=request.args.get(\"q\",\"\")",
+        "`page()` compiles its argument as a Jinja template, so the same flaw also allows template injection (`{{7*7}}`)."
+      ],
+      "explanation": "Reported by semgrep (semgrep:tainted-html-sink). Validated against the surrounding code: this looks like a real issue.",
+      "impact": "Script execution in other users' browsers: session abuse, defacement, actions performed as the victim.",
+      "remediation": "Escape output (Jinja `{{ value }}` auto-escapes; use `markupsafe.escape()` when concatenating). Avoid `|safe` and string-built HTML; render real templates with variables.",
+      "review_status": "pending human review",
+      "fingerprint": "154b358131520288",
+      "suppression": null
+    },
+    {
+      "id": "SR-008",
+      "title": "Unsafe file upload / arbitrary file write in `new_challenge()`",
+      "file": "app.py",
+      "line": 277,
+      "end_line": 277,
+      "vuln_class": "unrestricted_upload",
+      "cwe": [
+        22,
+        434
+      ],
+      "sources": [
+        {
+          "scanner": "semgrep",
+          "rule_id": "home.claude.CyberRange.security_agent.rules.cyberrange.upload.unsanitised-save",
+          "severity": "high",
+          "confidence": "high",
+          "message": "Client-supplied upload name/data reaches FileStorage.save() without secure_filename().",
+          "line": 277,
+          "end_line": 277,
+          "cwe": [
+            22,
+            434
+          ],
+          "snippet": "requires login",
+          "extra": {
+            "rule": "unsanitised-save"
+          }
+        }
+      ],
+      "related_ids": [],
+      "code": "f.save(os.path.join(app.config[\"UPLOAD_FOLDER\"],filename))",
+      "verdict": "actionable",
+      "severity": "medium",
+      "confidence": "high",
+      "severity_rationale": [
+        "Base severity for Unsafe file upload / arbitrary file write is high.",
+        "Attacker-controlled input reaches the sink (no change).",
+        "-1: the route requires a privileged role (admin/author)."
+      ],
+      "confidence_rationale": [
+        "Highest scanner confidence is high (0.75).",
+        "+0.15: our own code-context analysis traced attacker input to the sink.",
+        "Final score 0.90."
+      ],
+      "stride": [
+        {
+          "category": "Tampering",
+          "reasoning": "A client-chosen filename decides where the server writes, so files can be created or overwritten outside the upload folder."
+        },
+        {
+          "category": "Elevation of Privilege",
+          "reasoning": "Overwriting application files or planting code can turn a file-upload feature into code execution."
+        }
+      ],
+      "evidence": [
+        "Reachable by: logged-in user with role admin/author (route `/manage/new`)",
+        "Client-supplied filename reaches save() unsanitised -> line 274: request data: f=request.files.get(\"file\"); filename=None",
+        "No `secure_filename()` call, extension allow-list or containment check in the function."
+      ],
+      "explanation": "Reported by semgrep (semgrep:unsanitised-save). Validated against the surrounding code: this looks like a real issue.",
+      "impact": "Write files at attacker-chosen paths; may overwrite code/config or plant payloads.",
+      "remediation": "Pass the filename through `werkzeug.utils.secure_filename()`, reject empty results, restrict extensions and size, and store under a server-generated name.",
+      "review_status": "pending human review",
+      "fingerprint": "b514de1f315a02be",
+      "suppression": null
+    },
+    {
+      "id": "SR-009",
+      "title": "Vulnerable dependency flask 3.1.0",
+      "file": "requirements.txt",
+      "line": 1,
+      "end_line": 1,
+      "vuln_class": "vulnerable_dependency",
+      "cwe": [
+        1395
+      ],
+      "sources": [
+        {
+          "scanner": "pip-audit",
+          "rule_id": "PYSEC-2026-1377",
+          "severity": "medium",
+          "confidence": "high",
+          "message": "In Flask 3.1.0, the way fallback key configuration was handled resulted in the last fallback key being used for signing, rather than the current signing key.  Signing is provided by the `itsdangerous` library. A list of keys can be passed, and it expects the last (top) key in the list to be the most recent key, and uses that for signing. Flask was incorrectly constructing that list in reverse, passing the signing key first.  Sites that have opted-in to use key rotation by setting `SECRET_KEY_FALLBACKS` are likely to unexpectedly be signing their sessions with stale keys, and their transition t",
+          "line": 1,
+          "end_line": 1,
+          "cwe": [
+            1395
+          ],
+          "snippet": "Flask==3.1.0",
+          "extra": {
+            "package": "flask",
+            "version": "3.1.0",
+            "fix_versions": [
+              "3.1.1"
+            ],
+            "aliases": [
+              "GHSA-4grg-w6v8-c28g",
+              "CVE-2025-47278"
+            ]
+          }
+        },
+        {
+          "scanner": "pip-audit",
+          "rule_id": "PYSEC-2026-2151",
+          "severity": "medium",
+          "confidence": "high",
+          "message": "When the `session` object is accessed, Flask should set the `Vary: Cookie` header. This instructs caches not to cache the response, as it may contain information specific to a logged in user. This is handled in most cases, but some forms of access such as the Python `in` operator were overlooked.  The severity depends on the application's use of the session, and the cache's behavior regarding cookies. The risk depends on all these conditions being met.  1. The application must be hosted behind a caching proxy that does not ignore responses with cookies. 2. The application does not set a `Cache",
+          "line": 1,
+          "end_line": 1,
+          "cwe": [
+            1395
+          ],
+          "snippet": "Flask==3.1.0",
+          "extra": {
+            "package": "flask",
+            "version": "3.1.0",
+            "fix_versions": [
+              "3.1.3"
+            ],
+            "aliases": [
+              "CVE-2026-27205",
+              "GHSA-68rp-wp8r-4726"
+            ]
+          }
+        },
+        {
+          "scanner": "pip-audit",
+          "rule_id": "PYSEC-2026-1377",
+          "severity": "medium",
+          "confidence": "high",
+          "message": "In Flask 3.1.0, the way fallback key configuration was handled resulted in the last fallback key being used for signing, rather than the current signing key.  Signing is provided by the `itsdangerous` library. A list of keys can be passed, and it expects the last (top) key in the list to be the most recent key, and uses that for signing. Flask was incorrectly constructing that list in reverse, passing the signing key first.  Sites that have opted-in to use key rotation by setting `SECRET_KEY_FALLBACKS` are likely to unexpectedly be signing their sessions with stale keys, and their transition t",
+          "line": 1,
+          "end_line": 1,
+          "cwe": [
+            1395
+          ],
+          "snippet": "Flask==3.1.0",
+          "extra": {
+            "package": "flask",
+            "version": "3.1.0",
+            "fix_versions": [
+              "3.1.1"
+            ],
+            "aliases": [
+              "GHSA-4grg-w6v8-c28g",
+              "CVE-2025-47278"
+            ]
+          }
+        },
+        {
+          "scanner": "pip-audit",
+          "rule_id": "PYSEC-2026-2151",
+          "severity": "medium",
+          "confidence": "high",
+          "message": "Flask is a web server gateway interface (WSGI) web application framework. In versions 3.1.2 and below, when the session object is accessed, Flask should set the Vary: Cookie header., resulting in a Use of Cache Containing Sensitive Information vulnerability. The logic instructs caches not to cache the response, as it may contain information specific to a logged in user. This is handled in most cases, but some forms of access such as the Python in operator were overlooked. The severity and risk depend on the application being hosted behind a caching proxy that doesn't ignore responses with cook",
+          "line": 1,
+          "end_line": 1,
+          "cwe": [
+            1395
+          ],
+          "snippet": "Flask==3.1.0",
+          "extra": {
+            "package": "flask",
+            "version": "3.1.0",
+            "fix_versions": [
+              "3.1.3"
+            ],
+            "aliases": [
+              "CVE-2026-27205",
+              "GHSA-68rp-wp8r-4726"
+            ]
+          }
+        }
+      ],
+      "related_ids": [],
+      "code": "flask==3.1.0",
+      "verdict": "actionable",
+      "severity": "medium",
+      "confidence": "high",
+      "severity_rationale": [
+        "Base severity for Dependency with known vulnerability is medium."
+      ],
+      "confidence_rationale": [
+        "Highest scanner confidence is high (0.75).",
+        "+0.05: several rules of the same scanner agree.",
+        "Advisory database match for an exact pinned version (confidence that the version is affected is high; exploitability is not assessed).",
+        "Final score 0.80."
+      ],
+      "stride": [
+        {
+          "category": "Information Disclosure",
+          "reasoning": "Advisory text mentions terms associated with Information Disclosure; confirm against the advisory."
+        }
+      ],
+      "evidence": [
+        "flask 3.1.0 is affected by PYSEC-2026-1377 (fixed in: 3.1.1).",
+        "flask 3.1.0 is affected by PYSEC-2026-2151 (fixed in: 3.1.3).",
+        "flask 3.1.0 is affected by PYSEC-2026-1377 (fixed in: 3.1.1).",
+        "flask 3.1.0 is affected by PYSEC-2026-2151 (fixed in: 3.1.3).",
+        "Advisory match comes from the PyPI/OSV vulnerability database. Reachability of the vulnerable code path in this app was NOT analysed."
+      ],
+      "explanation": "Reported by pip-audit (pip-audit:PYSEC-2026-1377, pip-audit:PYSEC-2026-2151, pip-audit:PYSEC-2026-1377, pip-audit:PYSEC-2026-2151). Validated against the surrounding code: this looks like a real issue.",
+      "impact": "Depends on the advisory; exploitable only if the vulnerable code path is reachable from this app.",
+      "remediation": "Upgrade `flask` to a fixed release (advisories list: 3.1.1, 3.1.3) and re-run the test-suite.",
+      "review_status": "pending human review",
+      "fingerprint": "a6c022219552864d",
+      "suppression": null
+    },
+    {
+      "id": "SR-010",
+      "title": "Vulnerable dependency werkzeug 3.1.3",
+      "file": "requirements.txt",
+      "line": 2,
+      "end_line": 2,
+      "vuln_class": "vulnerable_dependency",
+      "cwe": [
+        1395
+      ],
+      "sources": [
+        {
+          "scanner": "pip-audit",
+          "rule_id": "PYSEC-2026-2046",
+          "severity": "medium",
+          "confidence": "high",
+          "message": "Werkzeug's `safe_join` function allows path segments with Windows device names. On Windows, there are special device names such as `CON`, `AUX`, etc that are implicitly present and readable in every directory. `send_from_directory` uses `safe_join` to safely serve files at user-specified paths under a directory. If the application is running on Windows, and the requested path ends with a special device name, the file will be opened successfully, but reading will hang indefinitely.",
+          "line": 2,
+          "end_line": 2,
+          "cwe": [
+            1395
+          ],
+          "snippet": "Werkzeug==3.1.3",
+          "extra": {
+            "package": "werkzeug",
+            "version": "3.1.3",
+            "fix_versions": [
+              "3.1.4"
+            ],
+            "aliases": [
+              "GHSA-hgf8-39gv-g3f2",
+              "CVE-2025-66221"
+            ]
+          }
+        },
+        {
+          "scanner": "pip-audit",
+          "rule_id": "PYSEC-2026-2044",
+          "severity": "medium",
+          "confidence": "high",
+          "message": "Werkzeug's `safe_join` function allows path segments with Windows device names that have file extensions or trailing spaces. On Windows, there are special device names such as `CON`, `AUX`, etc that are implicitly present and readable in every directory. Windows still accepts them with any file extension, such as `CON.txt`, or trailing spaces such as `CON `.  This was previously reported as https://github.com/pallets/werkzeug/security/advisories/GHSA-hgf8-39gv-g3f2, but the fix failed to account for compound extensions such as `CON.txt.html` or trailing spaces. It also missed some additional s",
+          "line": 2,
+          "end_line": 2,
+          "cwe": [
+            1395
+          ],
+          "snippet": "Werkzeug==3.1.3",
+          "extra": {
+            "package": "werkzeug",
+            "version": "3.1.3",
+            "fix_versions": [
+              "3.1.5"
+            ],
+            "aliases": [
+              "CVE-2026-21860",
+              "GHSA-87hc-h4r5-73f7"
+            ]
+          }
+        },
+        {
+          "scanner": "pip-audit",
+          "rule_id": "PYSEC-2026-2320",
+          "severity": "medium",
+          "confidence": "high",
+          "message": "Werkzeug's `safe_join` function allows Windows device names as filenames if when preceded by other path segments.  This was previously reported as https://github.com/pallets/werkzeug/security/advisories/GHSA-hgf8-39gv-g3f2, but the added filtering failed to account for the fact that `safe_join` accepts paths with multiple segments, such as `example/NUL`.  `send_from_directory` uses `safe_join` to safely serve files at user-specified paths under a directory. If the application is running on Windows, and the requested path ends with a special device name, the file will be opened successfully, bu",
+          "line": 2,
+          "end_line": 2,
+          "cwe": [
+            1395
+          ],
+          "snippet": "Werkzeug==3.1.3",
+          "extra": {
+            "package": "werkzeug",
+            "version": "3.1.3",
+            "fix_versions": [
+              "3.1.6"
+            ],
+            "aliases": [
+              "GHSA-29vq-49wr-vm6x",
+              "CVE-2026-27199"
+            ]
+          }
+        },
+        {
+          "scanner": "pip-audit",
+          "rule_id": "PYSEC-2026-2046",
+          "severity": "medium",
+          "confidence": "high",
+          "message": "Werkzeug's `safe_join` function allows path segments with Windows device names. On Windows, there are special device names such as `CON`, `AUX`, etc that are implicitly present and readable in every directory. `send_from_directory` uses `safe_join` to safely serve files at user-specified paths under a directory. If the application is running on Windows, and the requested path ends with a special device name, the file will be opened successfully, but reading will hang indefinitely.",
+          "line": 2,
+          "end_line": 2,
+          "cwe": [
+            1395
+          ],
+          "snippet": "Werkzeug==3.1.3",
+          "extra": {
+            "package": "werkzeug",
+            "version": "3.1.3",
+            "fix_versions": [
+              "3.1.4"
+            ],
+            "aliases": [
+              "GHSA-hgf8-39gv-g3f2",
+              "CVE-2025-66221"
+            ]
+          }
+        },
+        {
+          "scanner": "pip-audit",
+          "rule_id": "PYSEC-2026-2044",
+          "severity": "medium",
+          "confidence": "high",
+          "message": "Werkzeug's `safe_join` function allows path segments with Windows device names that have file extensions or trailing spaces. On Windows, there are special device names such as `CON`, `AUX`, etc that are implicitly present and readable in every directory. Windows still accepts them with any file extension, such as `CON.txt`, or trailing spaces such as `CON `.  This was previously reported as https://github.com/pallets/werkzeug/security/advisories/GHSA-hgf8-39gv-g3f2, but the fix failed to account for compound extensions such as `CON.txt.html` or trailing spaces. It also missed some additional s",
+          "line": 2,
+          "end_line": 2,
+          "cwe": [
+            1395
+          ],
+          "snippet": "Werkzeug==3.1.3",
+          "extra": {
+            "package": "werkzeug",
+            "version": "3.1.3",
+            "fix_versions": [
+              "3.1.5"
+            ],
+            "aliases": [
+              "CVE-2026-21860",
+              "GHSA-87hc-h4r5-73f7"
+            ]
+          }
+        },
+        {
+          "scanner": "pip-audit",
+          "rule_id": "PYSEC-2026-2320",
+          "severity": "medium",
+          "confidence": "high",
+          "message": "Werkzeug is a comprehensive WSGI web application library. Versions 3.1.5 and below, the safe_join function allows Windows device names as filenames if preceded by other path segments. This was previously reported as GHSA-hgf8-39gv-g3f2, but the added filtering failed to account for the fact that safe_join accepts paths with multiple segments, such as example/NUL. The function send_from_directory uses safe_join to safely serve files at user-specified paths under a directory. If the application is running on Windows, and the requested path ends with a special device name, the file will be opened",
+          "line": 2,
+          "end_line": 2,
+          "cwe": [
+            1395
+          ],
+          "snippet": "Werkzeug==3.1.3",
+          "extra": {
+            "package": "werkzeug",
+            "version": "3.1.3",
+            "fix_versions": [
+              "3.1.6"
+            ],
+            "aliases": [
+              "GHSA-29vq-49wr-vm6x",
+              "CVE-2026-27199"
+            ]
+          }
+        },
+        {
+          "scanner": "pip-audit",
+          "rule_id": "PYSEC-2026-4312",
+          "severity": "medium",
+          "confidence": "high",
+          "message": "Werkzeug's `safe_join` function allows Windows device names as filenames when they have an empty ADS marker on NTFS.  This was previously reported as https://github.com/pallets/werkzeug/security/advisories/GHSA-hgf8-39gv-g3f2, but the added filtering failed to account for the fact Windows allows special device names with an empty ADS marker, such as `NUL:`.  `send_from_directory` uses `safe_join` to safely serve files at user-specified paths under a directory. If the application is running on Windows and NTFS, and the requested path ends with a special device name, the file will be opened succ",
+          "line": 2,
+          "end_line": 2,
+          "cwe": [
+            1395
+          ],
+          "snippet": "Werkzeug==3.1.3",
+          "extra": {
+            "package": "werkzeug",
+            "version": "3.1.3",
+            "fix_versions": [
+              "3.1.9"
+            ],
+            "aliases": [
+              "CVE-2026-102598",
+              "GHSA-g6x2-hccm-hh4m"
+            ]
+          }
+        }
+      ],
+      "related_ids": [],
+      "code": "werkzeug==3.1.3",
+      "verdict": "actionable",
+      "severity": "medium",
+      "confidence": "high",
+      "severity_rationale": [
+        "Base severity for Dependency with known vulnerability is medium."
+      ],
+      "confidence_rationale": [
+        "Highest scanner confidence is high (0.75).",
+        "+0.05: several rules of the same scanner agree.",
+        "Advisory database match for an exact pinned version (confidence that the version is affected is high; exploitability is not assessed).",
+        "Final score 0.80."
+      ],
+      "stride": [
+        {
+          "category": "Tampering",
+          "reasoning": "Advisory text did not match a STRIDE keyword; mapped to Tampering by default - reviewer should confirm."
+        }
+      ],
+      "evidence": [
+        "werkzeug 3.1.3 is affected by PYSEC-2026-2046 (fixed in: 3.1.4).",
+        "werkzeug 3.1.3 is affected by PYSEC-2026-2044 (fixed in: 3.1.5).",
+        "werkzeug 3.1.3 is affected by PYSEC-2026-2320 (fixed in: 3.1.6).",
+        "werkzeug 3.1.3 is affected by PYSEC-2026-2046 (fixed in: 3.1.4).",
+        "werkzeug 3.1.3 is affected by PYSEC-2026-2044 (fixed in: 3.1.5).",
+        "werkzeug 3.1.3 is affected by PYSEC-2026-2320 (fixed in: 3.1.6).",
+        "werkzeug 3.1.3 is affected by PYSEC-2026-4312 (fixed in: 3.1.9).",
+        "Advisory match comes from the PyPI/OSV vulnerability database. Reachability of the vulnerable code path in this app was NOT analysed."
+      ],
+      "explanation": "Reported by pip-audit (pip-audit:PYSEC-2026-2046, pip-audit:PYSEC-2026-2044, pip-audit:PYSEC-2026-2320, pip-audit:PYSEC-2026-2046, pip-audit:PYSEC-2026-2044, pip-audit:PYSEC-2026-2320, pip-audit:PYSEC-2026-4312). Validated against the surrounding code: this looks like a real issue.",
+      "impact": "Depends on the advisory; exploitable only if the vulnerable code path is reachable from this app.",
+      "remediation": "Upgrade `werkzeug` to a fixed release (advisories list: 3.1.4, 3.1.5, 3.1.6, 3.1.9) and re-run the test-suite.",
+      "review_status": "pending human review",
+      "fingerprint": "8e92b1e06d75c7b2",
+      "suppression": null
+    },
+    {
+      "id": "SR-011",
+      "title": "Flask debug mode enabled",
+      "file": "app.py",
+      "line": 320,
+      "end_line": 320,
+      "vuln_class": "debug_enabled",
+      "cwe": [
+        94,
+        489
+      ],
+      "sources": [
+        {
+          "scanner": "bandit",
+          "rule_id": "B201",
+          "severity": "high",
+          "confidence": "medium",
+          "message": "A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.",
+          "line": 320,
+          "end_line": 320,
+          "cwe": [
+            94
+          ],
+          "snippet": "319     with app.app_context(): setup()\n320     app.run(host=\"127.0.0.1\",port=5000,debug=True)",
+          "extra": {
+            "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b201_flask_debug_true.html"
+          }
+        },
+        {
+          "scanner": "semgrep",
+          "rule_id": "home.claude.CyberRange.security_agent.rules.cyberrange.config.flask-debug-true",
+          "severity": "medium",
+          "confidence": "high",
+          "message": "Flask app is started with debug=True.",
+          "line": 320,
+          "end_line": 320,
+          "cwe": [
+            489
+          ],
+          "snippet": "requires login",
+          "extra": {
+            "rule": "flask-debug-true"
+          }
+        }
+      ],
+      "related_ids": [],
+      "code": "app.run(host=\"127.0.0.1\",port=5000,debug=True)",
+      "verdict": "actionable",
+      "severity": "low",
+      "confidence": "high",
+      "severity_rationale": [
+        "Base severity for Flask debug mode enabled is high.",
+        "Set to low: contextual override (see evidence)."
+      ],
+      "confidence_rationale": [
+        "Highest scanner confidence is high (0.75).",
+        "+0.10: 2 independent scanners agree (bandit, semgrep).",
+        "Final score 0.85."
+      ],
+      "stride": [
+        {
+          "category": "Information Disclosure",
+          "reasoning": "The Werkzeug debugger shows source code, variables and stack traces to anyone who triggers an error."
+        },
+        {
+          "category": "Elevation of Privilege",
+          "reasoning": "The interactive debugger console executes arbitrary Python if reached (protected only by a guessable PIN in some setups)."
+        }
+      ],
+      "evidence": [
+        "`app.run(debug=True)` at line 320; guarded by `if __name__ == '__main__'`: True; host: 127.0.0.1.",
+        "Only active when the file is executed directly and bound to loopback, so exposure is limited to the local machine. It becomes serious if this entry point is used on a server or the host is changed to 0.0.0.0."
+      ],
+      "explanation": "Reported by bandit, semgrep (bandit:B201, semgrep:flask-debug-true). Validated against the surrounding code: this looks like a real issue.",
+      "impact": "Source/secret disclosure and, if exposed beyond localhost, remote code execution through the debugger console.",
+      "remediation": "Drive debug from configuration (`debug=os.environ.get('FLASK_DEBUG') == '1'`), never enable it in deployed environments, and bind to 127.0.0.1 only.",
+      "review_status": "pending human review",
+      "fingerprint": "9d4e164342aeed66",
+      "suppression": null
+    },
+    {
+      "id": "SR-012",
+      "title": "Vulnerable dependency pytest 8.3.4",
+      "file": "requirements.txt",
+      "line": 3,
+      "end_line": 3,
+      "vuln_class": "vulnerable_dependency",
+      "cwe": [
+        1395
+      ],
+      "sources": [
+        {
+          "scanner": "pip-audit",
+          "rule_id": "PYSEC-2026-1845",
+          "severity": "medium",
+          "confidence": "high",
+          "message": "pytest through 9.0.2 on UNIX relies on directories with the `/tmp/pytest-of-{user}` name pattern, which allows local users to cause a denial of service or possibly gain privileges.",
+          "line": 3,
+          "end_line": 3,
+          "cwe": [
+            1395
+          ],
+          "snippet": "pytest==8.3.4",
+          "extra": {
+            "package": "pytest",
+            "version": "8.3.4",
+            "fix_versions": [
+              "9.0.3"
+            ],
+            "aliases": [
+              "GHSA-6w46-j5rx-g56g",
+              "CVE-2025-71176"
+            ]
+          }
+        },
+        {
+          "scanner": "pip-audit",
+          "rule_id": "PYSEC-2026-1845",
+          "severity": "medium",
+          "confidence": "high",
+          "message": "pytest through 9.0.2 on UNIX relies on directories with the `/tmp/pytest-of-{user}` name pattern, which allows local users to cause a denial of service or possibly gain privileges.",
+          "line": 3,
+          "end_line": 3,
+          "cwe": [
+            1395
+          ],
+          "snippet": "pytest==8.3.4",
+          "extra": {
+            "package": "pytest",
+            "version": "8.3.4",
+            "fix_versions": [
+              "9.0.3"
+            ],
+            "aliases": [
+              "GHSA-6w46-j5rx-g56g",
+              "CVE-2025-71176"
+            ]
+          }
+        }
+      ],
+      "related_ids": [],
+      "code": "pytest==8.3.4",
+      "verdict": "actionable",
+      "severity": "low",
+      "confidence": "high",
+      "severity_rationale": [
+        "Base severity for Dependency with known vulnerability is medium.",
+        "-1: dev/test-only dependency, not shipped with the app."
+      ],
+      "confidence_rationale": [
+        "Highest scanner confidence is high (0.75).",
+        "+0.05: several rules of the same scanner agree.",
+        "Advisory database match for an exact pinned version (confidence that the version is affected is high; exploitability is not assessed).",
+        "Final score 0.80."
+      ],
+      "stride": [
+        {
+          "category": "Denial of Service",
+          "reasoning": "Advisory text mentions terms associated with Denial of Service; confirm against the advisory."
+        }
+      ],
+      "evidence": [
+        "pytest 8.3.4 is affected by PYSEC-2026-1845 (fixed in: 9.0.3).",
+        "pytest 8.3.4 is affected by PYSEC-2026-1845 (fixed in: 9.0.3).",
+        "Advisory match comes from the PyPI/OSV vulnerability database. Reachability of the vulnerable code path in this app was NOT analysed."
+      ],
+      "explanation": "Reported by pip-audit (pip-audit:PYSEC-2026-1845, pip-audit:PYSEC-2026-1845). Validated against the surrounding code: this looks like a real issue.",
+      "impact": "Depends on the advisory; exploitable only if the vulnerable code path is reachable from this app.",
+      "remediation": "Upgrade `pytest` to a fixed release (advisories list: 9.0.3) and re-run the test-suite.",
+      "review_status": "pending human review",
+      "fingerprint": "350bf12bd34f3f64",
+      "suppression": null
+    },
+    {
+      "id": "SR-013",
+      "title": "Hard-coded secret or credential in `setup()`",
+      "file": "app.py",
+      "line": 79,
+      "end_line": 82,
+      "vuln_class": "hardcoded_secret",
+      "cwe": [
+        798
+      ],
+      "sources": [
+        {
+          "scanner": "semgrep",
+          "rule_id": "home.claude.CyberRange.security_agent.rules.cyberrange.secrets.ctf-flag-literal",
+          "severity": "medium",
+          "confidence": "medium",
+          "message": "A CTF flag literal is committed in source.",
+          "line": 79,
+          "end_line": 79,
+          "cwe": [
+            798
+          ],
+          "snippet": "requires login",
+          "extra": {
+            "rule": "ctf-flag-literal"
+          }
+        },
+        {
+          "scanner": "semgrep",
+          "rule_id": "home.claude.CyberRange.security_agent.rules.cyberrange.secrets.ctf-flag-literal",
+          "severity": "medium",
+          "confidence": "medium",
+          "message": "A CTF flag literal is committed in source.",
+          "line": 80,
+          "end_line": 80,
+          "cwe": [
+            798
+          ],
+          "snippet": "requires login",
+          "extra": {
+            "rule": "ctf-flag-literal"
+          }
+        },
+        {
+          "scanner": "semgrep",
+          "rule_id": "home.claude.CyberRange.security_agent.rules.cyberrange.secrets.ctf-flag-literal",
+          "severity": "medium",
+          "confidence": "medium",
+          "message": "A CTF flag literal is committed in source.",
+          "line": 81,
+          "end_line": 81,
+          "cwe": [
+            798
+          ],
+          "snippet": "requires login",
+          "extra": {
+            "rule": "ctf-flag-literal"
+          }
+        },
+        {
+          "scanner": "semgrep",
+          "rule_id": "home.claude.CyberRange.security_agent.rules.cyberrange.secrets.ctf-flag-literal",
+          "severity": "medium",
+          "confidence": "medium",
+          "message": "A CTF flag literal is committed in source.",
+          "line": 82,
+          "end_line": 82,
+          "cwe": [
+            798
+          ],
+          "snippet": "requires login",
+          "extra": {
+            "rule": "ctf-flag-literal"
+          }
+        }
+      ],
+      "related_ids": [],
+      "code": "(\"Cookie Crumbs\",\"Web\",\"Inspect how identity and session state are handled.\",100,\"flag{cookie_crumbs}\",\"What does the browser send on every request?\",1), (\"Hidden in Plain Sight\",\"Forensics\",\"Download the evidence bundle and inspect its metadata.\",150,\"flag{metadata_matters}\",\"Look beyond the visibl",
+      "verdict": "needs_review",
+      "severity": "medium",
+      "confidence": "medium",
+      "severity_rationale": [
+        "Base severity for Hard-coded secret or credential is high.",
+        "-1: literal is demo seed data rather than a production credential."
+      ],
+      "confidence_rationale": [
+        "Highest scanner confidence is medium (0.55).",
+        "+0.05: several rules of the same scanner agree.",
+        "Final score 0.60."
+      ],
+      "stride": [
+        {
+          "category": "Information Disclosure",
+          "reasoning": "The secret is stored in source control, so anyone with repository or source access (including via a file-read bug) learns it."
+        },
+        {
+          "category": "Spoofing",
+          "reasoning": "A known signing key / credential lets an attacker forge sessions or authenticate as someone else."
+        }
+      ],
+      "evidence": [
+        "CTF flag literal at line 79 inside `setup()`.",
+        "Used to seed demo challenges, so it is expected demo data, but anyone who can read the source (e.g. through a file-read bug) can solve every challenge."
+      ],
+      "explanation": "Reported by semgrep (semgrep:ctf-flag-literal, semgrep:ctf-flag-literal, semgrep:ctf-flag-literal, semgrep:ctf-flag-literal). Scanner reported it, but the code context does not settle whether it is exploitable; a human should decide.",
+      "impact": "Anyone who can read the code can forge Flask session cookies or reuse the credential.",
+      "remediation": "Load secrets from the environment or a secret store and fail closed when missing (`os.environ[\"SECRET_KEY\"]`, no default). Rotate any value that was committed.",
+      "review_status": "pending human review",
+      "fingerprint": "ba00482b41587ffc",
+      "suppression": null
+    },
+    {
+      "id": "SR-014",
+      "title": "Cross-site scripting / unescaped HTML",
+      "file": "app.py",
+      "line": 24,
+      "end_line": 24,
+      "vuln_class": "xss",
+      "cwe": [
+        79
+      ],
+      "sources": [
+        {
+          "scanner": "semgrep",
+          "rule_id": "home.claude.CyberRange.security_agent.rules.cyberrange.xss.jinja-safe-filter",
+          "severity": "medium",
+          "confidence": "medium",
+          "message": "Jinja |safe disables output escaping for this value.",
+          "line": 24,
+          "end_line": 24,
+          "cwe": [
+            79
+          ],
+          "snippet": "requires login",
+          "extra": {
+            "rule": "jinja-safe-filter"
+          }
+        }
+      ],
+      "related_ids": [],
+      "code": "{{ body|safe }}",
+      "verdict": "needs_review",
+      "severity": "low",
+      "confidence": "low",
+      "severity_rationale": [
+        "Base severity for Cross-site scripting / unescaped HTML is medium.",
+        "-1: no attacker-controlled source was demonstrated."
+      ],
+      "confidence_rationale": [
+        "Highest scanner confidence is medium (0.55).",
+        "-0.20: no attacker-controlled source demonstrated.",
+        "Final score 0.35."
+      ],
+      "stride": [
+        {
+          "category": "Tampering",
+          "reasoning": "Injected markup changes the page other users see and run, altering application behaviour in their browser."
+        },
+        {
+          "category": "Spoofing",
+          "reasoning": "Script running in a victim's session can act as that victim (steal the session, submit forms)."
+        }
+      ],
+      "evidence": [
+        "`{{ ?|safe }}` disables auto-escaping for `?`.",
+        "`?` is not tied to a request or database source in this file. In a base layout this usually passes through already-rendered HTML; whether it is safe depends on how callers build that HTML (see related XSS findings)."
+      ],
+      "explanation": "Reported by semgrep (semgrep:jinja-safe-filter). Scanner reported it, but the code context does not settle whether it is exploitable; a human should decide.",
+      "impact": "Script execution in other users' browsers: session abuse, defacement, actions performed as the victim.",
+      "remediation": "Escape output (Jinja `{{ value }}` auto-escapes; use `markupsafe.escape()` when concatenating). Avoid `|safe` and string-built HTML; render real templates with variables.",
+      "review_status": "pending human review",
+      "fingerprint": "3e60685a303bd227",
+      "suppression": null
+    },
+    {
+      "id": "SR-015",
+      "title": "Cross-site scripting / unescaped HTML in `dashboard()`",
+      "file": "app.py",
+      "line": 167,
+      "end_line": 167,
+      "vuln_class": "xss",
+      "cwe": [
+        79
+      ],
+      "sources": [
+        {
+          "scanner": "semgrep",
+          "rule_id": "home.claude.CyberRange.security_agent.rules.cyberrange.xss.stored-data-in-html",
+          "severity": "medium",
+          "confidence": "low",
+          "message": "Database-sourced text is concatenated into HTML/template text without escaping (stored XSS candidate).",
+          "line": 167,
+          "end_line": 167,
+          "cwe": [
+            79
+          ],
+          "snippet": "requires login",
+          "extra": {
+            "rule": "stored-data-in-html"
+          }
+        }
+      ],
+      "related_ids": [],
+      "code": "return page(body)",
+      "verdict": "needs_review",
+      "severity": "low",
+      "confidence": "low",
+      "severity_rationale": [
+        "Base severity for Cross-site scripting / unescaped HTML is medium.",
+        "-1: dangerous value comes from stored data, which an attacker must first plant."
+      ],
+      "confidence_rationale": [
+        "Highest scanner confidence is low (0.35).",
+        "No change: only stored data reaches the sink.",
+        "Final score 0.35."
+      ],
+      "stride": [
+        {
+          "category": "Tampering",
+          "reasoning": "Injected markup changes the page other users see and run, altering application behaviour in their browser."
+        },
+        {
+          "category": "Spoofing",
+          "reasoning": "Script running in a victim's session can act as that victim (steal the session, submit forms)."
+        }
+      ],
+      "evidence": [
+        "Reachable by: any logged-in user (route `/dashboard`)",
+        "Database-sourced values are concatenated into HTML without escaping -> line 162: database read: comps=db().execute(\"SELECT * FROM competitions ORDER BY id DESC\").fetc; line 163: database read: anns=db().execute(\"SELECT announcements.*,users.username author FROM a",
+        "Exploitable only if a user can store markup in those fields (check who can write them)."
+      ],
+      "explanation": "Reported by semgrep (semgrep:stored-data-in-html). Scanner reported it, but the code context does not settle whether it is exploitable; a human should decide.",
+      "impact": "Script execution in other users' browsers: session abuse, defacement, actions performed as the victim.",
+      "remediation": "Escape output (Jinja `{{ value }}` auto-escapes; use `markupsafe.escape()` when concatenating). Avoid `|safe` and string-built HTML; render real templates with variables.",
+      "review_status": "pending human review",
+      "fingerprint": "6c6506fa4931a642",
+      "suppression": null
+    },
+    {
+      "id": "SR-016",
+      "title": "Cross-site scripting / unescaped HTML in `competition()`",
+      "file": "app.py",
+      "line": 178,
+      "end_line": 178,
+      "vuln_class": "xss",
+      "cwe": [
+        79
+      ],
+      "sources": [
+        {
+          "scanner": "semgrep",
+          "rule_id": "home.claude.CyberRange.security_agent.rules.cyberrange.xss.stored-data-in-html",
+          "severity": "medium",
+          "confidence": "low",
+          "message": "Database-sourced text is concatenated into HTML/template text without escaping (stored XSS candidate).",
+          "line": 178,
+          "end_line": 178,
+          "cwe": [
+            79
+          ],
+          "snippet": "requires login",
+          "extra": {
+            "rule": "stored-data-in-html"
+          }
+        }
+      ],
+      "related_ids": [],
+      "code": "return page(body)",
+      "verdict": "needs_review",
+      "severity": "low",
+      "confidence": "low",
+      "severity_rationale": [
+        "Base severity for Cross-site scripting / unescaped HTML is medium.",
+        "-1: dangerous value comes from stored data, which an attacker must first plant."
+      ],
+      "confidence_rationale": [
+        "Highest scanner confidence is low (0.35).",
+        "No change: only stored data reaches the sink.",
+        "Final score 0.35."
+      ],
+      "stride": [
+        {
+          "category": "Tampering",
+          "reasoning": "Injected markup changes the page other users see and run, altering application behaviour in their browser."
+        },
+        {
+          "category": "Spoofing",
+          "reasoning": "Script running in a victim's session can act as that victim (steal the session, submit forms)."
+        }
+      ],
+      "evidence": [
+        "Reachable by: any logged-in user (route `/competition/<int:cid>`)",
+        "Database-sourced values are concatenated into HTML without escaping -> line 172: database read: comp=db().execute(\"SELECT * FROM competitions WHERE id=?\",(cid,)).fetc; line 174: database read: rows=db().execute(\"SELECT * FROM challenges WHERE competition_id=?\",(c",
+        "Exploitable only if a user can store markup in those fields (check who can write them)."
+      ],
+      "explanation": "Reported by semgrep (semgrep:stored-data-in-html). Scanner reported it, but the code context does not settle whether it is exploitable; a human should decide.",
+      "impact": "Script execution in other users' browsers: session abuse, defacement, actions performed as the victim.",
+      "remediation": "Escape output (Jinja `{{ value }}` auto-escapes; use `markupsafe.escape()` when concatenating). Avoid `|safe` and string-built HTML; render real templates with variables.",
+      "review_status": "pending human review",
+      "fingerprint": "6c6506fa4931a642",
+      "suppression": null
+    },
+    {
+      "id": "SR-017",
+      "title": "Cross-site scripting / unescaped HTML in `challenge()`",
+      "file": "app.py",
+      "line": 186,
+      "end_line": 186,
+      "vuln_class": "xss",
+      "cwe": [
+        79
+      ],
+      "sources": [
+        {
+          "scanner": "semgrep",
+          "rule_id": "home.claude.CyberRange.security_agent.rules.cyberrange.xss.jinja-safe-filter",
+          "severity": "medium",
+          "confidence": "medium",
+          "message": "Jinja |safe disables output escaping for this value.",
+          "line": 186,
+          "end_line": 186,
+          "cwe": [
+            79
+          ],
+          "snippet": "requires login",
+          "extra": {
+            "rule": "jinja-safe-filter"
+          }
+        }
+      ],
+      "related_ids": [],
+      "code": "<div class=card>{{c.description|safe}}</div>",
+      "verdict": "needs_review",
+      "severity": "low",
+      "confidence": "low",
+      "severity_rationale": [
+        "Base severity for Cross-site scripting / unescaped HTML is medium.",
+        "-1: no attacker-controlled source was demonstrated."
+      ],
+      "confidence_rationale": [
+        "Highest scanner confidence is medium (0.55).",
+        "-0.20: no attacker-controlled source demonstrated.",
+        "Final score 0.35."
+      ],
+      "stride": [
+        {
+          "category": "Tampering",
+          "reasoning": "Injected markup changes the page other users see and run, altering application behaviour in their browser."
+        },
+        {
+          "category": "Spoofing",
+          "reasoning": "Script running in a victim's session can act as that victim (steal the session, submit forms)."
+        }
+      ],
+      "evidence": [
+        "`{{ ?|safe }}` disables auto-escaping for `?`.",
+        "Reachable by: any logged-in user (route `/challenge/<int:challenge_id>`)",
+        "`?` is not tied to a request or database source in this file. In a base layout this usually passes through already-rendered HTML; whether it is safe depends on how callers build that HTML (see related XSS findings)."
+      ],
+      "explanation": "Reported by semgrep (semgrep:jinja-safe-filter). Scanner reported it, but the code context does not settle whether it is exploitable; a human should decide.",
+      "impact": "Script execution in other users' browsers: session abuse, defacement, actions performed as the victim.",
+      "remediation": "Escape output (Jinja `{{ value }}` auto-escapes; use `markupsafe.escape()` when concatenating). Avoid `|safe` and string-built HTML; render real templates with variables.",
+      "review_status": "pending human review",
+      "fingerprint": "2781b53d6aa7a014",
+      "suppression": null
+    },
+    {
+      "id": "SR-018",
+      "title": "Cross-site scripting / unescaped HTML in `team_detail()`",
+      "file": "app.py",
+      "line": 224,
+      "end_line": 224,
+      "vuln_class": "xss",
+      "cwe": [
+        79
+      ],
+      "sources": [
+        {
+          "scanner": "semgrep",
+          "rule_id": "home.claude.CyberRange.security_agent.rules.cyberrange.xss.stored-data-in-html",
+          "severity": "medium",
+          "confidence": "low",
+          "message": "Database-sourced text is concatenated into HTML/template text without escaping (stored XSS candidate).",
+          "line": 224,
+          "end_line": 224,
+          "cwe": [
+            79
+          ],
+          "snippet": "requires login",
+          "extra": {
+            "rule": "stored-data-in-html"
+          }
+        }
+      ],
+      "related_ids": [],
+      "code": "return page(\"<h1>Team: \"+t[\"name\"]+\"</h1><ul>\"+\"\".join(f\"<li>{m['username']} \u2014 {m['member_role']}</li>\" for m in members)+\"</ul><a href=/api/team/\"+str(team_id)+\"/activity>Activity API</a>\")",
+      "verdict": "needs_review",
+      "severity": "low",
+      "confidence": "low",
+      "severity_rationale": [
+        "Base severity for Cross-site scripting / unescaped HTML is medium.",
+        "-1: dangerous value comes from stored data, which an attacker must first plant."
+      ],
+      "confidence_rationale": [
+        "Highest scanner confidence is low (0.35).",
+        "No change: only stored data reaches the sink.",
+        "Final score 0.35."
+      ],
+      "stride": [
+        {
+          "category": "Tampering",
+          "reasoning": "Injected markup changes the page other users see and run, altering application behaviour in their browser."
+        },
+        {
+          "category": "Spoofing",
+          "reasoning": "Script running in a victim's session can act as that victim (steal the session, submit forms)."
+        }
+      ],
+      "evidence": [
+        "Reachable by: any logged-in user (route `/team/<int:team_id>`)",
+        "Database-sourced values are concatenated into HTML without escaping -> line 221: database read: t=db().execute(\"SELECT * FROM teams WHERE id=?\",(team_id,)).fetchone(); line 223: database read: members=db().execute(\"SELECT users.username,members.member_role FROM m",
+        "Exploitable only if a user can store markup in those fields (check who can write them)."
+      ],
+      "explanation": "Reported by semgrep (semgrep:stored-data-in-html). Scanner reported it, but the code context does not settle whether it is exploitable; a human should decide.",
+      "impact": "Script execution in other users' browsers: session abuse, defacement, actions performed as the victim.",
+      "remediation": "Escape output (Jinja `{{ value }}` auto-escapes; use `markupsafe.escape()` when concatenating). Avoid `|safe` and string-built HTML; render real templates with variables.",
+      "review_status": "pending human review",
+      "fingerprint": "81e15dbc225a97f6",
+      "suppression": null
+    },
+    {
+      "id": "SR-019",
+      "title": "Hard-coded secret or credential in `test_login_page_loads()`",
+      "file": "tests/test_smoke.py",
+      "line": 5,
+      "end_line": 5,
+      "vuln_class": "hardcoded_secret",
+      "cwe": [
+        259,
+        321,
+        798
+      ],
+      "sources": [
+        {
+          "scanner": "bandit",
+          "rule_id": "B106",
+          "severity": "low",
+          "confidence": "medium",
+          "message": "Possible hardcoded password: 'test-only-secret'",
+          "line": 5,
+          "end_line": 5,
+          "cwe": [
+            259
+          ],
+          "snippet": "4 def test_login_page_loads():\n5     app.config.update(TESTING=True, SECRET_KEY='test-only-secret')\n6     client = app.test_client()",
+          "extra": {
+            "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b106_hardcoded_password_funcarg.html"
+          }
+        },
+        {
+          "scanner": "semgrep",
+          "rule_id": "home.claude.CyberRange.security_agent.rules.cyberrange.secrets.flask-secret-key-literal",
+          "severity": "high",
+          "confidence": "high",
+          "message": "Flask SECRET_KEY has a hard-coded literal value or literal fallback.",
+          "line": 5,
+          "end_line": 5,
+          "cwe": [
+            798,
+            321
+          ],
+          "snippet": "requires login",
+          "extra": {
+            "rule": "flask-secret-key-literal"
+          }
+        }
+      ],
+      "related_ids": [],
+      "code": "app.config.update(TESTING=True, SECRET_KEY='test-only-secret')",
+      "verdict": "likely_false_positive",
+      "severity": "info",
+      "confidence": "low",
+      "severity_rationale": [
+        "Base severity for Hard-coded secret or credential is high.",
+        "Downgraded to info: validation found it is probably a false positive (needs human confirmation)."
+      ],
+      "confidence_rationale": [
+        "Highest scanner confidence is high (0.75).",
+        "+0.10: 2 independent scanners agree (bandit, semgrep).",
+        "Capped at 0.30: validation indicates a likely false positive.",
+        "Final score 0.30."
+      ],
+      "stride": [
+        {
+          "category": "Information Disclosure",
+          "reasoning": "(If confirmed real) The secret is stored in source control, so anyone with repository or source access (including via a file-read bug) learns it."
+        },
+        {
+          "category": "Spoofing",
+          "reasoning": "(If confirmed real) A known signing key / credential lets an attacker forge sessions or authenticate as someone else."
+        }
+      ],
+      "evidence": [
+        "Located in test code (`tests/test_smoke.py`): the literal is a throw-away value used only by the test client, not by the deployed app."
+      ],
+      "explanation": "Reported by bandit, semgrep (bandit:B106, semgrep:flask-secret-key-literal). Code context suggests this is probably a false positive; a human should confirm.",
+      "impact": "Anyone who can read the code can forge Flask session cookies or reuse the credential.",
+      "remediation": "Load secrets from the environment or a secret store and fail closed when missing (`os.environ[\"SECRET_KEY\"]`, no default). Rotate any value that was committed.",
+      "review_status": "pending - agent suggests false positive; a human must confirm before it is remembered",
+      "fingerprint": "5dc0a01bf92fc6f8",
+      "suppression": null
+    },
+    {
+      "id": "SR-020",
+      "title": "Other security finding in `test_login_page_loads()`",
+      "file": "tests/test_smoke.py",
+      "line": 8,
+      "end_line": 8,
+      "vuln_class": "other",
+      "cwe": [
+        703
+      ],
+      "sources": [
+        {
+          "scanner": "bandit",
+          "rule_id": "B101",
+          "severity": "low",
+          "confidence": "high",
+          "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+          "line": 8,
+          "end_line": 8,
+          "cwe": [
+            703
+          ],
+          "snippet": "7     response = client.get('/login')\n8     assert response.status_code == 200",
+          "extra": {
+            "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html"
+          }
+        }
+      ],
+      "related_ids": [],
+      "code": "assert response.status_code == 200",
+      "verdict": "likely_false_positive",
+      "severity": "info",
+      "confidence": "low",
+      "severity_rationale": [
+        "Base severity for Other security finding is low.",
+        "Downgraded to info: validation found it is probably a false positive (needs human confirmation)."
+      ],
+      "confidence_rationale": [
+        "Highest scanner confidence is high (0.75).",
+        "Capped at 0.30: validation indicates a likely false positive.",
+        "Final score 0.30."
+      ],
+      "stride": [
+        {
+          "category": "Unclassified",
+          "reasoning": "No STRIDE mapping is defined for this rule; reviewer must classify it."
+        }
+      ],
+      "evidence": [
+        "Finding is in test code (`tests/test_smoke.py`); rule(s) B101 are expected noise there (e.g. `assert` is the pytest idiom)."
+      ],
+      "explanation": "Reported by bandit (bandit:B101). Code context suggests this is probably a false positive; a human should confirm.",
+      "impact": "Depends on the rule that fired; see the scanner message.",
+      "remediation": "Review the scanner message and follow its guidance.",
+      "review_status": "pending - agent suggests false positive; a human must confirm before it is remembered",
+      "fingerprint": "19594aa348c95f24",
+      "suppression": null
+    }
+  ],
+  "suppressed": [],
+  "reviewer_hints": [
+    {
+      "file": "app.py",
+      "line": 114,
+      "route": "/",
+      "methods": [
+        "GET"
+      ],
+      "auth": "anonymous",
+      "hints": [
+        "no authentication decorator - confirm this endpoint is meant to be public"
+      ]
+    },
+    {
+      "file": "app.py",
+      "line": 117,
+      "route": "/register",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "auth": "anonymous",
+      "hints": [
+        "no authentication decorator - confirm this endpoint is meant to be public",
+        "state-changing method - check CSRF protection and role checks"
+      ]
+    },
+    {
+      "file": "app.py",
+      "line": 137,
+      "route": "/login",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "auth": "anonymous",
+      "hints": [
+        "no authentication decorator - confirm this endpoint is meant to be public",
+        "state-changing method - check CSRF protection and role checks"
+      ]
+    },
+    {
+      "file": "app.py",
+      "line": 155,
+      "route": "/logout",
+      "methods": [
+        "GET"
+      ],
+      "auth": "anonymous",
+      "hints": [
+        "no authentication decorator - confirm this endpoint is meant to be public"
+      ]
+    },
+    {
+      "file": "app.py",
+      "line": 171,
+      "route": "/competition/<int:cid>",
+      "methods": [
+        "GET"
+      ],
+      "auth": "authenticated",
+      "hints": [
+        "takes object id `cid` and only checks login - verify object-level authorisation (IDOR)"
+      ]
+    },
+    {
+      "file": "app.py",
+      "line": 182,
+      "route": "/challenge/<int:challenge_id>",
+      "methods": [
+        "GET"
+      ],
+      "auth": "authenticated",
+      "hints": [
+        "takes object id `challenge_id` and only checks login - verify object-level authorisation (IDOR)"
+      ]
+    },
+    {
+      "file": "app.py",
+      "line": 193,
+      "route": "/submit/<int:challenge_id>",
+      "methods": [
+        "POST"
+      ],
+      "auth": "authenticated",
+      "hints": [
+        "state-changing method - check CSRF protection and role checks"
+      ]
+    },
+    {
+      "file": "app.py",
+      "line": 212,
+      "route": "/leaderboard/<int:cid>",
+      "methods": [
+        "GET"
+      ],
+      "auth": "authenticated",
+      "hints": [
+        "takes object id `cid` and only checks login - verify object-level authorisation (IDOR)"
+      ]
+    },
+    {
+      "file": "app.py",
+      "line": 220,
+      "route": "/team/<int:team_id>",
+      "methods": [
+        "GET"
+      ],
+      "auth": "authenticated",
+      "hints": [
+        "takes object id `team_id` and only checks login - verify object-level authorisation (IDOR)"
+      ]
+    },
+    {
+      "file": "app.py",
+      "line": 228,
+      "route": "/team/join",
+      "methods": [
+        "POST"
+      ],
+      "auth": "authenticated",
+      "hints": [
+        "state-changing method - check CSRF protection and role checks"
+      ]
+    },
+    {
+      "file": "app.py",
+      "line": 237,
+      "route": "/profile",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "auth": "authenticated",
+      "hints": [
+        "state-changing method - check CSRF protection and role checks"
+      ]
+    },
+    {
+      "file": "app.py",
+      "line": 249,
+      "route": "/challenge-file/<path:filename>",
+      "methods": [
+        "GET"
+      ],
+      "auth": "authenticated",
+      "hints": [
+        "takes object id `filename` and only checks login - verify object-level authorisation (IDOR)"
+      ]
+    },
+    {
+      "file": "app.py",
+      "line": 272,
+      "route": "/manage/new",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "auth": "role:admin/author",
+      "hints": [
+        "state-changing method - check CSRF protection and role checks"
+      ]
+    },
+    {
+      "file": "app.py",
+      "line": 292,
+      "route": "/manage/announcement",
+      "methods": [
+        "POST"
+      ],
+      "auth": "role:admin/author",
+      "hints": [
+        "state-changing method - check CSRF protection and role checks"
+      ]
+    },
+    {
+      "file": "app.py",
+      "line": 305,
+      "route": "/api/challenge/<int:cid>",
+      "methods": [
+        "GET"
+      ],
+      "auth": "authenticated",
+      "hints": [
+        "takes object id `cid` and only checks login - verify object-level authorisation (IDOR)"
+      ]
+    },
+    {
+      "file": "app.py",
+      "line": 312,
+      "route": "/api/team/<int:tid>/activity",
+      "methods": [
+        "GET"
+      ],
+      "auth": "authenticated",
+      "hints": [
+        "takes object id `tid` and only checks login - verify object-level authorisation (IDOR)"
+      ]
+    }
+  ]
+}

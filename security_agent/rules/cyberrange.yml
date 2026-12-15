@@ -1,0 +1,246 @@
+# CyberRange Semgrep rules (local, offline - no registry access needed).
+# Every rule carries metadata.vuln_class / cwe / confidence so the agent can
+# normalise results without guessing.
+rules:
+  # ---------------------------------------------------------------- SQL injection
+  - id: cyberrange.sqli.tainted-query
+    mode: taint
+    languages: [python]
+    severity: ERROR
+    message: Request data flows into the SQL text passed to execute() (taint analysis).
+    pattern-sources:
+      - pattern: request.args.get(...)
+      - pattern: request.args[...]
+      - pattern: request.form.get(...)
+      - pattern: request.form[...]
+      - pattern: request.values.get(...)
+      - pattern: request.cookies.get(...)
+      - pattern: request.headers.get(...)
+      - pattern: request.get_json(...)
+    pattern-sinks:
+      - patterns:
+          - pattern: $DB.$EXEC($Q, ...)
+          - focus-metavariable: $Q
+          - metavariable-regex:
+              metavariable: $EXEC
+              regex: ^(execute|executemany|executescript)$
+    pattern-sanitizers:
+      - pattern: int(...)
+      - pattern: float(...)
+    metadata:
+      vuln_class: sql_injection
+      cwe: ["CWE-89"]
+      confidence: HIGH
+
+  - id: cyberrange.sqli.string-built-query
+    languages: [python]
+    severity: WARNING
+    message: SQL statement is built with string formatting instead of bound parameters.
+    pattern-either:
+      - pattern: $DB.execute(f"...", ...)
+      - pattern: $DB.execute("..." % ..., ...)
+      - pattern: $DB.execute("..." + ..., ...)
+      - pattern: $DB.execute("...".format(...), ...)
+      - pattern: |
+          $SQL = f"..."
+          ...
+          $DB.execute($SQL, ...)
+      - pattern: |
+          $SQL = "..." % ...
+          ...
+          $DB.execute($SQL, ...)
+      - pattern: |
+          $SQL = "..." + ...
+          ...
+          $DB.execute($SQL, ...)
+      - pattern: |
+          $SQL = "...".format(...)
+          ...
+          $DB.execute($SQL, ...)
+    metadata:
+      vuln_class: sql_injection
+      cwe: ["CWE-89"]
+      confidence: MEDIUM
+
+  - id: cyberrange.sqli.non-literal-query
+    languages: [python]
+    severity: INFO
+    message: execute() receives a non-literal SQL value; confirm it is a constant or fully parameterised.
+    patterns:
+      - pattern: $DB.execute($Q, ...)
+      - pattern-not: $DB.execute("...", ...)
+      - pattern-not: $DB.execute(f"...", ...)
+      - pattern-not: $DB.execute("..." % ..., ...)
+      - pattern-not: $DB.execute("..." + ..., ...)
+      - pattern-not: $DB.execute("...".format(...), ...)
+    metadata:
+      vuln_class: sql_injection
+      cwe: ["CWE-89"]
+      confidence: LOW
+
+  # ---------------------------------------------------------------- XSS / SSTI
+  - id: cyberrange.xss.tainted-html-sink
+    mode: taint
+    languages: [python]
+    severity: ERROR
+    message: Request data is concatenated into HTML/template text passed to page() / render_template_string().
+    pattern-sources:
+      - pattern: request.args.get(...)
+      - pattern: request.args[...]
+      - pattern: request.form.get(...)
+      - pattern: request.form[...]
+      - pattern: request.values.get(...)
+      - pattern: request.cookies.get(...)
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: page($B, ...)
+              - pattern: render_template_string($B, ...)
+          - focus-metavariable: $B
+    pattern-sanitizers:
+      - pattern: escape(...)
+      - pattern: html.escape(...)
+      - pattern: markupsafe.escape(...)
+      - pattern: int(...)
+    metadata:
+      vuln_class: xss
+      cwe: ["CWE-79", "CWE-1336"]
+      confidence: HIGH
+
+  - id: cyberrange.xss.stored-data-in-html
+    mode: taint
+    languages: [python]
+    severity: WARNING
+    message: Database-sourced text is concatenated into HTML/template text without escaping (stored XSS candidate).
+    pattern-sources:
+      - pattern: $DB.execute(...).fetchall()
+      - pattern: $DB.execute(...).fetchone()
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: page($B, ...)
+              - pattern: render_template_string($B, ...)
+          - focus-metavariable: $B
+    pattern-sanitizers:
+      - pattern: escape(...)
+      - pattern: html.escape(...)
+      - pattern: markupsafe.escape(...)
+    metadata:
+      vuln_class: xss
+      cwe: ["CWE-79"]
+      confidence: LOW
+
+  - id: cyberrange.ssti.render-template-string-nonliteral
+    languages: [python]
+    severity: WARNING
+    message: render_template_string() is called with a template source that is not a string literal.
+    patterns:
+      - pattern: render_template_string($T, ...)
+      - pattern-not: render_template_string("...", ...)
+    metadata:
+      vuln_class: ssti
+      cwe: ["CWE-1336"]
+      confidence: MEDIUM
+
+  - id: cyberrange.xss.jinja-safe-filter
+    languages: [regex]
+    severity: WARNING
+    message: Jinja |safe disables output escaping for this value.
+    pattern-regex: \{\{[^}]*\|\s*safe\s*\}\}
+    paths:
+      include: ["*.py", "*.html", "*.j2", "*.jinja2"]
+    metadata:
+      vuln_class: xss
+      cwe: ["CWE-79"]
+      confidence: MEDIUM
+
+  # ---------------------------------------------------------------- files
+  - id: cyberrange.path.send-file-dynamic
+    languages: [python]
+    severity: WARNING
+    message: send_file() is called with a computed path; check it cannot leave the intended directory.
+    patterns:
+      - pattern: send_file($P, ...)
+      - pattern-not: send_file("...", ...)
+    metadata:
+      vuln_class: path_traversal
+      cwe: ["CWE-22"]
+      confidence: MEDIUM
+
+  - id: cyberrange.upload.unsanitised-save
+    mode: taint
+    languages: [python]
+    severity: ERROR
+    message: Client-supplied upload name/data reaches FileStorage.save() without secure_filename().
+    pattern-sources:
+      - pattern: request.files.get(...)
+      - pattern: request.files[...]
+    pattern-sinks:
+      - patterns:
+          - pattern: $F.save($P, ...)
+          - focus-metavariable: $P
+    pattern-sanitizers:
+      - pattern: secure_filename(...)
+      - pattern: werkzeug.utils.secure_filename(...)
+    metadata:
+      vuln_class: unrestricted_upload
+      cwe: ["CWE-22", "CWE-434"]
+      confidence: HIGH
+
+  # ---------------------------------------------------------------- authorisation
+  - id: cyberrange.authz.privileged-field-from-request
+    languages: [python]
+    severity: ERROR
+    message: A privilege-bearing field is read from the request; check it cannot be set by the caller (mass assignment).
+    patterns:
+      - pattern-either:
+          - pattern: request.form.get($F, ...)
+          - pattern: request.form[$F]
+          - pattern: request.json.get($F, ...)
+          - pattern: request.args.get($F, ...)
+      - metavariable-regex:
+          metavariable: $F
+          regex: ^["'](role|roles|is_admin|admin|is_staff|permissions?|privilege\w*)["']$
+    metadata:
+      vuln_class: mass_assignment
+      cwe: ["CWE-915", "CWE-269"]
+      confidence: MEDIUM
+
+  # ---------------------------------------------------------------- secrets / config
+  - id: cyberrange.secrets.flask-secret-key-literal
+    languages: [python]
+    severity: ERROR
+    message: Flask SECRET_KEY has a hard-coded literal value or literal fallback.
+    pattern-either:
+      - pattern: $APP.config["SECRET_KEY"] = "..."
+      - pattern: $APP.config["SECRET_KEY"] = os.environ.get(..., "...")
+      - pattern: $APP.config["SECRET_KEY"] = os.getenv(..., "...")
+      - pattern: $APP.secret_key = "..."
+      - pattern: $APP.secret_key = os.environ.get(..., "...")
+      - pattern: $APP.config.update(..., SECRET_KEY="...", ...)
+    metadata:
+      vuln_class: hardcoded_secret
+      cwe: ["CWE-798", "CWE-321"]
+      confidence: HIGH
+
+  - id: cyberrange.secrets.ctf-flag-literal
+    languages: [regex]
+    severity: WARNING
+    message: A CTF flag literal is committed in source.
+    pattern-regex: flag\{[^}\n]+\}
+    paths:
+      include: ["*.py"]
+    metadata:
+      vuln_class: hardcoded_secret
+      cwe: ["CWE-798"]
+      confidence: MEDIUM
+
+  - id: cyberrange.config.flask-debug-true
+    languages: [python]
+    severity: WARNING
+    message: Flask app is started with debug=True.
+    pattern: $APP.run(..., debug=True, ...)
+    metadata:
+      vuln_class: debug_enabled
+      cwe: ["CWE-489"]
+      confidence: HIGH

@@ -1,0 +1,674 @@
+{
+  "meta": {
+    "tool": "CyberRange Security Review Agent",
+    "version": "1.0.0",
+    "mode": "pull-request",
+    "generated_at": "2026-12-11 23:17 UTC",
+    "base": "main",
+    "head": "HEAD",
+    "repository": "",
+    "pull_request": "",
+    "human_review_required": true,
+    "agent_modifies_code": false
+  },
+  "summary": {
+    "changed_files": 4,
+    "changed_lines": 23,
+    "raw_scanner_results": 45,
+    "findings_after_correlation": 6,
+    "by_severity_excluding_likely_fp": {
+      "critical": 1,
+      "high": 1,
+      "medium": 2,
+      "low": 0,
+      "info": 0
+    },
+    "actionable": 4,
+    "needs_review": 0,
+    "likely_false_positive": 1,
+    "suppressed_by_approved_fp": 1,
+    "dropped_outside_changed_lines": {
+      "app.py": 23,
+      "requirements.txt": 9
+    }
+  },
+  "scanners": [
+    {
+      "name": "bandit",
+      "status": "ok",
+      "detail": "",
+      "version": "bandit 1.9.4",
+      "files": [
+        "app.py",
+        "tests/test_hints.py"
+      ],
+      "raw_count": 7,
+      "duration_s": 0.15
+    },
+    {
+      "name": "semgrep",
+      "status": "ok",
+      "detail": "",
+      "version": "",
+      "files": [
+        "app.py",
+        "tests/test_hints.py"
+      ],
+      "raw_count": 25,
+      "duration_s": 1.58
+    },
+    {
+      "name": "pip-audit",
+      "status": "ok",
+      "detail": "",
+      "version": "pip-audit 2.10.1",
+      "files": [
+        "requirements.txt"
+      ],
+      "raw_count": 13,
+      "duration_s": 0.42
+    }
+  ],
+  "coverage": [
+    {
+      "file": "app.py",
+      "changed_lines": 15,
+      "scanned_by": [
+        "bandit",
+        "semgrep"
+      ]
+    },
+    {
+      "file": "requirements.txt",
+      "changed_lines": 1,
+      "scanned_by": [
+        "pip-audit"
+      ]
+    },
+    {
+      "file": "static/app.js",
+      "changed_lines": 1,
+      "scanned_by": []
+    },
+    {
+      "file": "tests/test_hints.py",
+      "changed_lines": 6,
+      "scanned_by": [
+        "bandit",
+        "semgrep"
+      ]
+    }
+  ],
+  "not_scanned": [
+    {
+      "file": "static/app.js",
+      "reason": "no scanner supports this file type or the applicable scanners failed"
+    }
+  ],
+  "coverage_gaps": [],
+  "false_positive_store": {
+    "source": "git ref `main` (trusted base copy)",
+    "entries": 3,
+    "usable": 1,
+    "warnings": [
+      "FP-0002: ignored - wildcard or missing file/class (scope too broad).",
+      "FP-0003: ignored - missing approved_by / approved_at / reason (human approval is required)."
+    ]
+  },
+  "findings": [
+    {
+      "id": "SR-001",
+      "title": "SQL injection in `api_hint_search()`",
+      "file": "app.py",
+      "line": 308,
+      "end_line": 308,
+      "vuln_class": "sql_injection",
+      "cwe": [
+        89
+      ],
+      "sources": [
+        {
+          "scanner": "bandit",
+          "rule_id": "B608",
+          "severity": "medium",
+          "confidence": "medium",
+          "message": "Possible SQL injection vector through string-based query construction.",
+          "line": 308,
+          "end_line": 308,
+          "cwe": [
+            89
+          ],
+          "snippet": "307     term = request.args.get(\"term\", \"\")\n308     rows = db().execute(\"SELECT hint FROM challenges WHERE hint LIKE '%\" + term + \"%'\").fetchall()\n309     return jsonify([r[\"hint\"] for r in rows])",
+          "extra": {
+            "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html"
+          }
+        },
+        {
+          "scanner": "semgrep",
+          "rule_id": "home.claude.CyberRange.security_agent.rules.cyberrange.sqli.string-built-query",
+          "severity": "medium",
+          "confidence": "medium",
+          "message": "SQL statement is built with string formatting instead of bound parameters.",
+          "line": 308,
+          "end_line": 308,
+          "cwe": [
+            89
+          ],
+          "snippet": "requires login",
+          "extra": {
+            "rule": "string-built-query"
+          }
+        },
+        {
+          "scanner": "semgrep",
+          "rule_id": "home.claude.CyberRange.security_agent.rules.cyberrange.sqli.tainted-query",
+          "severity": "high",
+          "confidence": "high",
+          "message": "Request data flows into the SQL text passed to execute() (taint analysis).",
+          "line": 308,
+          "end_line": 308,
+          "cwe": [
+            89
+          ],
+          "snippet": "requires login",
+          "extra": {
+            "rule": "tainted-query"
+          }
+        }
+      ],
+      "related_ids": [],
+      "code": "rows = db().execute(\"SELECT hint FROM challenges WHERE hint LIKE '%\" + term + \"%'\").fetchall()",
+      "verdict": "actionable",
+      "severity": "critical",
+      "confidence": "high",
+      "severity_rationale": [
+        "Base severity for SQL injection is high.",
+        "+1: attacker input reaches the sink and the route needs no authentication."
+      ],
+      "confidence_rationale": [
+        "Highest scanner confidence is high (0.75).",
+        "+0.10: 2 independent scanners agree (bandit, semgrep).",
+        "+0.15: our own code-context analysis traced attacker input to the sink.",
+        "Final score 0.97."
+      ],
+      "stride": [
+        {
+          "category": "Tampering",
+          "reasoning": "Attacker-controlled text becomes part of the SQL statement, so the attacker can change what the query does (read, modify or delete rows)."
+        },
+        {
+          "category": "Information Disclosure",
+          "reasoning": "UNION/boolean/error-based payloads can read tables the endpoint was never meant to expose (password hashes, flags)."
+        }
+      ],
+      "evidence": [
+        "Reachable by: no login required (anonymous request) (route `/api/hint-search`)",
+        "Query is built by string formatting at line 308: `rows = db().execute(\"SELECT hint FROM challenges WHERE hint LIKE '%\" + term + \"%'\").fetchall()`",
+        "Attacker-controlled input is interpolated into the SQL text -> line 307: request data: term = request.args.get(\"term\", \"\")"
+      ],
+      "explanation": "Reported by bandit, semgrep (bandit:B608, semgrep:string-built-query, semgrep:tainted-query). Validated against the surrounding code: this looks like a real issue.",
+      "impact": "Read or modify any data in the database and, when the query is used for authentication, bypass login.",
+      "remediation": "Use bound parameters (`db.execute(\"... WHERE x = ?\", (value,))`). Never build SQL with %, f-strings, + or .format().",
+      "review_status": "pending human review",
+      "fingerprint": "955c8588320dd31c",
+      "suppression": null
+    },
+    {
+      "id": "SR-002",
+      "title": "Flask debug mode enabled",
+      "file": "app.py",
+      "line": 334,
+      "end_line": 334,
+      "vuln_class": "debug_enabled",
+      "cwe": [
+        94,
+        489
+      ],
+      "sources": [
+        {
+          "scanner": "bandit",
+          "rule_id": "B201",
+          "severity": "high",
+          "confidence": "medium",
+          "message": "A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.",
+          "line": 334,
+          "end_line": 334,
+          "cwe": [
+            94
+          ],
+          "snippet": "333     with app.app_context(): setup()\n334     app.run(host=\"0.0.0.0\",port=5000,debug=True)",
+          "extra": {
+            "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b201_flask_debug_true.html"
+          }
+        },
+        {
+          "scanner": "semgrep",
+          "rule_id": "home.claude.CyberRange.security_agent.rules.cyberrange.config.flask-debug-true",
+          "severity": "medium",
+          "confidence": "high",
+          "message": "Flask app is started with debug=True.",
+          "line": 334,
+          "end_line": 334,
+          "cwe": [
+            489
+          ],
+          "snippet": "requires login",
+          "extra": {
+            "rule": "flask-debug-true"
+          }
+        }
+      ],
+      "related_ids": [
+        "SR-004"
+      ],
+      "code": "app.run(host=\"0.0.0.0\",port=5000,debug=True)",
+      "verdict": "actionable",
+      "severity": "high",
+      "confidence": "high",
+      "severity_rationale": [
+        "Base severity for Flask debug mode enabled is high."
+      ],
+      "confidence_rationale": [
+        "Highest scanner confidence is high (0.75).",
+        "+0.10: 2 independent scanners agree (bandit, semgrep).",
+        "Final score 0.85."
+      ],
+      "stride": [
+        {
+          "category": "Information Disclosure",
+          "reasoning": "The Werkzeug debugger shows source code, variables and stack traces to anyone who triggers an error."
+        },
+        {
+          "category": "Elevation of Privilege",
+          "reasoning": "The interactive debugger console executes arbitrary Python if reached (protected only by a guessable PIN in some setups)."
+        }
+      ],
+      "evidence": [
+        "`app.run(debug=True)` at line 334; guarded by `if __name__ == '__main__'`: True; host: 0.0.0.0.",
+        "Debug mode is enabled outside a dev-only entry point or on a non-loopback interface."
+      ],
+      "explanation": "Reported by bandit, semgrep (bandit:B201, semgrep:flask-debug-true). Validated against the surrounding code: this looks like a real issue.",
+      "impact": "Source/secret disclosure and, if exposed beyond localhost, remote code execution through the debugger console.",
+      "remediation": "Drive debug from configuration (`debug=os.environ.get('FLASK_DEBUG') == '1'`), never enable it in deployed environments, and bind to 127.0.0.1 only.",
+      "review_status": "pending human review",
+      "fingerprint": "0141f813a9c18c8c",
+      "suppression": null
+    },
+    {
+      "id": "SR-003",
+      "title": "Vulnerable dependency flask 2.0.1",
+      "file": "requirements.txt",
+      "line": 1,
+      "end_line": 1,
+      "vuln_class": "vulnerable_dependency",
+      "cwe": [
+        1395
+      ],
+      "sources": [
+        {
+          "scanner": "pip-audit",
+          "rule_id": "PYSEC-2023-62",
+          "severity": "medium",
+          "confidence": "high",
+          "message": "When all of the following conditions are met, a response containing data intended for one client may be cached and subsequently sent by a proxy to other clients. If the proxy also caches `Set-Cookie` headers, it may send one client's `session` cookie to other clients. The severity depends on the application's use of the session, and the proxy's behavior regarding cookies. The risk depends on _all_ these conditions being met.  1. The application must be hosted behind a caching proxy that does not strip cookies or ignore responses with cookies. 2. The application sets [`session.permanent = True`",
+          "line": 1,
+          "end_line": 1,
+          "cwe": [
+            1395
+          ],
+          "snippet": "Flask==2.0.1",
+          "extra": {
+            "package": "flask",
+            "version": "2.0.1",
+            "fix_versions": [
+              "2.2.5",
+              "2.3.2"
+            ],
+            "aliases": [
+              "CVE-2023-30861",
+              "GHSA-m2qf-hxjv-5gpq"
+            ]
+          }
+        },
+        {
+          "scanner": "pip-audit",
+          "rule_id": "PYSEC-2023-62",
+          "severity": "medium",
+          "confidence": "high",
+          "message": "Flask is a lightweight WSGI web application framework. When all of the following conditions are met, a response containing data intended for one client may be cached and subsequently sent by the proxy to other clients. If the proxy also caches `Set-Cookie` headers, it may send one client's `session` cookie to other clients. The severity depends on the application's use of the session and the proxy's behavior regarding cookies. The risk depends on all these conditions being met.  1. The application must be hosted behind a caching proxy that does not strip cookies or ignore responses with cookie",
+          "line": 1,
+          "end_line": 1,
+          "cwe": [
+            1395
+          ],
+          "snippet": "Flask==2.0.1",
+          "extra": {
+            "package": "flask",
+            "version": "2.0.1",
+            "fix_versions": [
+              "2.2.5",
+              "2.3.2"
+            ],
+            "aliases": [
+              "CVE-2023-30861",
+              "GHSA-m2qf-hxjv-5gpq"
+            ]
+          }
+        },
+        {
+          "scanner": "pip-audit",
+          "rule_id": "PYSEC-2026-2151",
+          "severity": "medium",
+          "confidence": "high",
+          "message": "When the `session` object is accessed, Flask should set the `Vary: Cookie` header. This instructs caches not to cache the response, as it may contain information specific to a logged in user. This is handled in most cases, but some forms of access such as the Python `in` operator were overlooked.  The severity depends on the application's use of the session, and the cache's behavior regarding cookies. The risk depends on all these conditions being met.  1. The application must be hosted behind a caching proxy that does not ignore responses with cookies. 2. The application does not set a `Cache",
+          "line": 1,
+          "end_line": 1,
+          "cwe": [
+            1395
+          ],
+          "snippet": "Flask==2.0.1",
+          "extra": {
+            "package": "flask",
+            "version": "2.0.1",
+            "fix_versions": [
+              "3.1.3"
+            ],
+            "aliases": [
+              "GHSA-68rp-wp8r-4726",
+              "CVE-2026-27205"
+            ]
+          }
+        },
+        {
+          "scanner": "pip-audit",
+          "rule_id": "PYSEC-2026-2151",
+          "severity": "medium",
+          "confidence": "high",
+          "message": "Flask is a web server gateway interface (WSGI) web application framework. In versions 3.1.2 and below, when the session object is accessed, Flask should set the Vary: Cookie header., resulting in a Use of Cache Containing Sensitive Information vulnerability. The logic instructs caches not to cache the response, as it may contain information specific to a logged in user. This is handled in most cases, but some forms of access such as the Python in operator were overlooked. The severity and risk depend on the application being hosted behind a caching proxy that doesn't ignore responses with cook",
+          "line": 1,
+          "end_line": 1,
+          "cwe": [
+            1395
+          ],
+          "snippet": "Flask==2.0.1",
+          "extra": {
+            "package": "flask",
+            "version": "2.0.1",
+            "fix_versions": [
+              "3.1.3"
+            ],
+            "aliases": [
+              "GHSA-68rp-wp8r-4726",
+              "CVE-2026-27205"
+            ]
+          }
+        }
+      ],
+      "related_ids": [],
+      "code": "flask==2.0.1",
+      "verdict": "actionable",
+      "severity": "medium",
+      "confidence": "high",
+      "severity_rationale": [
+        "Base severity for Dependency with known vulnerability is medium."
+      ],
+      "confidence_rationale": [
+        "Highest scanner confidence is high (0.75).",
+        "+0.05: several rules of the same scanner agree.",
+        "Advisory database match for an exact pinned version (confidence that the version is affected is high; exploitability is not assessed).",
+        "Final score 0.80."
+      ],
+      "stride": [
+        {
+          "category": "Information Disclosure",
+          "reasoning": "Advisory text mentions terms associated with Information Disclosure; confirm against the advisory."
+        }
+      ],
+      "evidence": [
+        "flask 2.0.1 is affected by PYSEC-2023-62 (fixed in: 2.2.5, 2.3.2).",
+        "flask 2.0.1 is affected by PYSEC-2023-62 (fixed in: 2.2.5, 2.3.2).",
+        "flask 2.0.1 is affected by PYSEC-2026-2151 (fixed in: 3.1.3).",
+        "flask 2.0.1 is affected by PYSEC-2026-2151 (fixed in: 3.1.3).",
+        "Advisory match comes from the PyPI/OSV vulnerability database. Reachability of the vulnerable code path in this app was NOT analysed."
+      ],
+      "explanation": "Reported by pip-audit (pip-audit:PYSEC-2023-62, pip-audit:PYSEC-2023-62, pip-audit:PYSEC-2026-2151, pip-audit:PYSEC-2026-2151). Validated against the surrounding code: this looks like a real issue.",
+      "impact": "Depends on the advisory; exploitable only if the vulnerable code path is reachable from this app.",
+      "remediation": "Upgrade `flask` to a fixed release (advisories list: 2.2.5, 2.3.2, 3.1.3) and re-run the test-suite.",
+      "review_status": "pending human review",
+      "fingerprint": "4817885308fdd865",
+      "suppression": null
+    },
+    {
+      "id": "SR-004",
+      "title": "Service bound to all network interfaces",
+      "file": "app.py",
+      "line": 334,
+      "end_line": 334,
+      "vuln_class": "network_exposure",
+      "cwe": [
+        605
+      ],
+      "sources": [
+        {
+          "scanner": "bandit",
+          "rule_id": "B104",
+          "severity": "medium",
+          "confidence": "medium",
+          "message": "Possible binding to all interfaces.",
+          "line": 334,
+          "end_line": 334,
+          "cwe": [
+            605
+          ],
+          "snippet": "333     with app.app_context(): setup()\n334     app.run(host=\"0.0.0.0\",port=5000,debug=True)",
+          "extra": {
+            "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b104_hardcoded_bind_all_interfaces.html"
+          }
+        }
+      ],
+      "related_ids": [
+        "SR-002"
+      ],
+      "code": "app.run(host=\"0.0.0.0\",port=5000,debug=True)",
+      "verdict": "actionable",
+      "severity": "medium",
+      "confidence": "medium",
+      "severity_rationale": [
+        "Base severity for Service bound to all network interfaces is medium."
+      ],
+      "confidence_rationale": [
+        "Highest scanner confidence is medium (0.55).",
+        "Final score 0.55."
+      ],
+      "stride": [
+        {
+          "category": "Information Disclosure",
+          "reasoning": "Binding to 0.0.0.0 exposes the service (and any debug features) to every network the host is on."
+        }
+      ],
+      "evidence": [
+        "Binds to all interfaces at line 334; inside `__main__` guard: True."
+      ],
+      "explanation": "Reported by bandit (bandit:B104). Validated against the surrounding code: this looks like a real issue.",
+      "impact": "Unintended remote access to a service meant for local use.",
+      "remediation": "Bind to 127.0.0.1 for development or place the service behind a reverse proxy in production.",
+      "review_status": "pending human review",
+      "fingerprint": "048f2cb788b29f6f",
+      "suppression": null
+    },
+    {
+      "id": "SR-005",
+      "title": "Other security finding in `test_hint()`",
+      "file": "tests/test_hints.py",
+      "line": 6,
+      "end_line": 6,
+      "vuln_class": "other",
+      "cwe": [
+        703
+      ],
+      "sources": [
+        {
+          "scanner": "bandit",
+          "rule_id": "B101",
+          "severity": "low",
+          "confidence": "high",
+          "message": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+          "line": 6,
+          "end_line": 6,
+          "cwe": [
+            703
+          ],
+          "snippet": "5     c = app.test_client()\n6     assert c.get('/login').status_code == 200",
+          "extra": {
+            "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html"
+          }
+        }
+      ],
+      "related_ids": [],
+      "code": "assert c.get('/login').status_code == 200",
+      "verdict": "likely_false_positive",
+      "severity": "info",
+      "confidence": "low",
+      "severity_rationale": [
+        "Base severity for Other security finding is low.",
+        "Downgraded to info: validation found it is probably a false positive (needs human confirmation)."
+      ],
+      "confidence_rationale": [
+        "Highest scanner confidence is high (0.75).",
+        "Capped at 0.30: validation indicates a likely false positive.",
+        "Final score 0.30."
+      ],
+      "stride": [
+        {
+          "category": "Unclassified",
+          "reasoning": "No STRIDE mapping is defined for this rule; reviewer must classify it."
+        }
+      ],
+      "evidence": [
+        "Finding is in test code (`tests/test_hints.py`); rule(s) B101 are expected noise there (e.g. `assert` is the pytest idiom)."
+      ],
+      "explanation": "Reported by bandit (bandit:B101). Code context suggests this is probably a false positive; a human should confirm.",
+      "impact": "Depends on the rule that fired; see the scanner message.",
+      "remediation": "Review the scanner message and follow its guidance.",
+      "review_status": "pending - agent suggests false positive; a human must confirm before it is remembered",
+      "fingerprint": "339b037020ddf9d7",
+      "suppression": null
+    }
+  ],
+  "suppressed": [
+    {
+      "id": "SUP-001",
+      "title": "Hard-coded secret or credential in `test_hint()`",
+      "file": "tests/test_hints.py",
+      "line": 4,
+      "end_line": 4,
+      "vuln_class": "hardcoded_secret",
+      "cwe": [
+        259,
+        321,
+        798
+      ],
+      "sources": [
+        {
+          "scanner": "bandit",
+          "rule_id": "B106",
+          "severity": "low",
+          "confidence": "medium",
+          "message": "Possible hardcoded password: 'test-only-secret'",
+          "line": 4,
+          "end_line": 4,
+          "cwe": [
+            259
+          ],
+          "snippet": "3 def test_hint():\n4     app.config.update(TESTING=True, SECRET_KEY='test-only-secret')\n5     c = app.test_client()",
+          "extra": {
+            "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b106_hardcoded_password_funcarg.html"
+          }
+        },
+        {
+          "scanner": "semgrep",
+          "rule_id": "home.claude.CyberRange.security_agent.rules.cyberrange.secrets.flask-secret-key-literal",
+          "severity": "high",
+          "confidence": "high",
+          "message": "Flask SECRET_KEY has a hard-coded literal value or literal fallback.",
+          "line": 4,
+          "end_line": 4,
+          "cwe": [
+            798,
+            321
+          ],
+          "snippet": "requires login",
+          "extra": {
+            "rule": "flask-secret-key-literal"
+          }
+        }
+      ],
+      "related_ids": [],
+      "code": "app.config.update(TESTING=True, SECRET_KEY='test-only-secret')",
+      "verdict": "likely_false_positive",
+      "severity": "info",
+      "confidence": "low",
+      "severity_rationale": [
+        "Base severity for Hard-coded secret or credential is high.",
+        "Downgraded to info: validation found it is probably a false positive (needs human confirmation)."
+      ],
+      "confidence_rationale": [
+        "Highest scanner confidence is high (0.75).",
+        "+0.10: 2 independent scanners agree (bandit, semgrep).",
+        "Capped at 0.30: validation indicates a likely false positive.",
+        "Final score 0.30."
+      ],
+      "stride": [
+        {
+          "category": "Information Disclosure",
+          "reasoning": "(If confirmed real) The secret is stored in source control, so anyone with repository or source access (including via a file-read bug) learns it."
+        },
+        {
+          "category": "Spoofing",
+          "reasoning": "(If confirmed real) A known signing key / credential lets an attacker forge sessions or authenticate as someone else."
+        }
+      ],
+      "evidence": [
+        "Located in test code (`tests/test_hints.py`): the literal is a throw-away value used only by the test client, not by the deployed app."
+      ],
+      "explanation": "Reported by bandit, semgrep (bandit:B106, semgrep:flask-secret-key-literal). Code context suggests this is probably a false positive; a human should confirm.",
+      "impact": "Anyone who can read the code can forge Flask session cookies or reuse the credential.",
+      "remediation": "Load secrets from the environment or a secret store and fail closed when missing (`os.environ[\"SECRET_KEY\"]`, no default). Rotate any value that was committed.",
+      "review_status": "approved false positive (FP-0001, by Omar (security lead), scope exact)",
+      "fingerprint": "4166d3e76822fd93",
+      "suppression": {
+        "entry": "FP-0001",
+        "approved_by": "Omar (security lead)",
+        "approved_at": "2026-12-12",
+        "scope": "exact",
+        "reason": "Throw-away key used only by Flask test client in tests/; never loaded by the deployed app."
+      }
+    }
+  ],
+  "reviewer_hints": [
+    {
+      "file": "app.py",
+      "line": 301,
+      "route": "/api/hint/<int:cid>",
+      "methods": [
+        "GET"
+      ],
+      "auth": "authenticated",
+      "hints": [
+        "takes object id `cid` and only checks login - verify object-level authorisation (IDOR)"
+      ]
+    },
+    {
+      "file": "app.py",
+      "line": 306,
+      "route": "/api/hint-search",
+      "methods": [
+        "GET"
+      ],
+      "auth": "anonymous",
+      "hints": [
+        "no authentication decorator - confirm this endpoint is meant to be public"
+      ]
+    }
+  ]
+}

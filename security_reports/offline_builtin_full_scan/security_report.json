@@ -1,0 +1,1562 @@
+{
+  "meta": {
+    "tool": "CyberRange Security Review Agent",
+    "version": "1.0.0",
+    "mode": "full-scan (not PR-scoped)",
+    "generated_at": "2026-12-11 23:51 UTC",
+    "base": "",
+    "head": "",
+    "repository": "",
+    "pull_request": "",
+    "human_review_required": true,
+    "agent_modifies_code": false
+  },
+  "summary": {
+    "changed_files": 21,
+    "changed_lines": 2807,
+    "raw_scanner_results": 19,
+    "findings_after_correlation": 18,
+    "by_severity_excluding_likely_fp": {
+      "critical": 2,
+      "high": 4,
+      "medium": 2,
+      "low": 7,
+      "info": 1
+    },
+    "actionable": 9,
+    "needs_review": 7,
+    "likely_false_positive": 2,
+    "suppressed_by_approved_fp": 0,
+    "dropped_outside_changed_lines": {}
+  },
+  "scanners": [
+    {
+      "name": "builtin-ast",
+      "status": "ok",
+      "detail": "",
+      "version": "agent 1.0.0",
+      "files": [
+        "app.py",
+        "conftest.py",
+        "security_agent/__init__.py",
+        "security_agent/__main__.py",
+        "security_agent/cli.py",
+        "security_agent/context.py",
+        "security_agent/correlate.py",
+        "security_agent/diffparse.py",
+        "security_agent/fpstore.py",
+        "security_agent/knowledge.py",
+        "security_agent/models.py",
+        "security_agent/pipeline.py",
+        "security_agent/report.py",
+        "security_agent/scanner_builtin.py",
+        "security_agent/scanners.py",
+        "security_agent/scoring.py",
+        "security_agent/validate.py",
+        "tests/test_security_agent.py",
+        "tests/test_smoke.py"
+      ],
+      "raw_count": 19,
+      "duration_s": 0.0
+    }
+  ],
+  "coverage": [
+    {
+      "file": "app.py",
+      "changed_lines": 320,
+      "scanned_by": [
+        "builtin-ast"
+      ]
+    },
+    {
+      "file": "conftest.py",
+      "changed_lines": 2,
+      "scanned_by": [
+        "builtin-ast"
+      ]
+    },
+    {
+      "file": "requirements-security.txt",
+      "changed_lines": 4,
+      "scanned_by": []
+    },
+    {
+      "file": "requirements.txt",
+      "changed_lines": 3,
+      "scanned_by": []
+    },
+    {
+      "file": "security_agent/__init__.py",
+      "changed_lines": 7,
+      "scanned_by": [
+        "builtin-ast"
+      ]
+    },
+    {
+      "file": "security_agent/__main__.py",
+      "changed_lines": 4,
+      "scanned_by": [
+        "builtin-ast"
+      ]
+    },
+    {
+      "file": "security_agent/cli.py",
+      "changed_lines": 110,
+      "scanned_by": [
+        "builtin-ast"
+      ]
+    },
+    {
+      "file": "security_agent/context.py",
+      "changed_lines": 233,
+      "scanned_by": [
+        "builtin-ast"
+      ]
+    },
+    {
+      "file": "security_agent/correlate.py",
+      "changed_lines": 49,
+      "scanned_by": [
+        "builtin-ast"
+      ]
+    },
+    {
+      "file": "security_agent/diffparse.py",
+      "changed_lines": 80,
+      "scanned_by": [
+        "builtin-ast"
+      ]
+    },
+    {
+      "file": "security_agent/fpstore.py",
+      "changed_lines": 88,
+      "scanned_by": [
+        "builtin-ast"
+      ]
+    },
+    {
+      "file": "security_agent/knowledge.py",
+      "changed_lines": 190,
+      "scanned_by": [
+        "builtin-ast"
+      ]
+    },
+    {
+      "file": "security_agent/models.py",
+      "changed_lines": 66,
+      "scanned_by": [
+        "builtin-ast"
+      ]
+    },
+    {
+      "file": "security_agent/pipeline.py",
+      "changed_lines": 208,
+      "scanned_by": [
+        "builtin-ast"
+      ]
+    },
+    {
+      "file": "security_agent/report.py",
+      "changed_lines": 186,
+      "scanned_by": [
+        "builtin-ast"
+      ]
+    },
+    {
+      "file": "security_agent/scanner_builtin.py",
+      "changed_lines": 136,
+      "scanned_by": [
+        "builtin-ast"
+      ]
+    },
+    {
+      "file": "security_agent/scanners.py",
+      "changed_lines": 235,
+      "scanned_by": [
+        "builtin-ast"
+      ]
+    },
+    {
+      "file": "security_agent/scoring.py",
+      "changed_lines": 112,
+      "scanned_by": [
+        "builtin-ast"
+      ]
+    },
+    {
+      "file": "security_agent/validate.py",
+      "changed_lines": 458,
+      "scanned_by": [
+        "builtin-ast"
+      ]
+    },
+    {
+      "file": "tests/test_security_agent.py",
+      "changed_lines": 308,
+      "scanned_by": [
+        "builtin-ast"
+      ]
+    },
+    {
+      "file": "tests/test_smoke.py",
+      "changed_lines": 8,
+      "scanned_by": [
+        "builtin-ast"
+      ]
+    }
+  ],
+  "not_scanned": [
+    {
+      "file": "requirements-security.txt",
+      "reason": "no scanner supports this file type or the applicable scanners failed"
+    },
+    {
+      "file": "requirements.txt",
+      "reason": "no scanner supports this file type or the applicable scanners failed"
+    }
+  ],
+  "coverage_gaps": [
+    "Fewer than two external scanners completed (none): results rely on the built-in AST rules, which are heuristic and cover fewer rule families than Bandit/Semgrep."
+  ],
+  "false_positive_store": {
+    "source": "working tree file `false_positives.json`",
+    "entries": 0,
+    "usable": 0,
+    "warnings": []
+  },
+  "findings": [
+    {
+      "id": "SR-001",
+      "title": "SQL injection in `login()`",
+      "file": "app.py",
+      "line": 142,
+      "end_line": 143,
+      "vuln_class": "sql_injection",
+      "cwe": [
+        89
+      ],
+      "sources": [
+        {
+          "scanner": "builtin-ast",
+          "rule_id": "builtin.string-built-query",
+          "severity": "high",
+          "confidence": "medium",
+          "message": "SQL statement is built by string formatting instead of bound parameters.",
+          "line": 142,
+          "end_line": 143,
+          "cwe": [
+            89
+          ],
+          "snippet": "sql = \"SELECT * FROM users WHERE username = '%s' OR email = '%s'\" % (identity, identity) user=db().execute(sql).fetchone()",
+          "extra": {}
+        }
+      ],
+      "related_ids": [],
+      "code": "sql = \"SELECT * FROM users WHERE username = '%s' OR email = '%s'\" % (identity, identity) user=db().execute(sql).fetchone()",
+      "verdict": "actionable",
+      "severity": "critical",
+      "confidence": "medium",
+      "severity_rationale": [
+        "Base severity for SQL injection is high.",
+        "+1: attacker input reaches the sink and the route needs no authentication."
+      ],
+      "confidence_rationale": [
+        "Highest scanner confidence is medium (0.55).",
+        "+0.15: our own code-context analysis traced attacker input to the sink.",
+        "Final score 0.70."
+      ],
+      "stride": [
+        {
+          "category": "Spoofing",
+          "reasoning": "The injected query is part of authentication, so the attacker can log in as another user without their password."
+        },
+        {
+          "category": "Tampering",
+          "reasoning": "Attacker-controlled text becomes part of the SQL statement, so the attacker can change what the query does (read, modify or delete rows)."
+        },
+        {
+          "category": "Information Disclosure",
+          "reasoning": "UNION/boolean/error-based payloads can read tables the endpoint was never meant to expose (password hashes, flags)."
+        }
+      ],
+      "evidence": [
+        "Reachable by: no login required (anonymous request) (route `/login`)",
+        "Query is built by string formatting at line 142: `sql = \"SELECT * FROM users WHERE username = '%s' OR email = '%s'\" % (identity, identity)`",
+        "Attacker-controlled input is interpolated into the SQL text -> line 139: request data: identity=request.form.get(\"identity\",\"\").strip(); line 139: request data: identity=request.form.get(\"identity\",\"\").strip()"
+      ],
+      "explanation": "Reported by builtin-ast (builtin-ast:string-built-query). Validated against the surrounding code: this looks like a real issue.",
+      "impact": "Read or modify any data in the database and, when the query is used for authentication, bypass login.",
+      "remediation": "Use bound parameters (`db.execute(\"... WHERE x = ?\", (value,))`). Never build SQL with %, f-strings, + or .format().",
+      "review_status": "pending human review",
+      "fingerprint": "37c0a3ba0964f8d6",
+      "suppression": null
+    },
+    {
+      "id": "SR-002",
+      "title": "Privilege field accepted from the request (mass assignment) in `profile()`",
+      "file": "app.py",
+      "line": 239,
+      "end_line": 239,
+      "vuln_class": "mass_assignment",
+      "cwe": [
+        915
+      ],
+      "sources": [
+        {
+          "scanner": "builtin-ast",
+          "rule_id": "builtin.privileged-field-from-request",
+          "severity": "high",
+          "confidence": "low",
+          "message": "A privilege-related field is read from the request.",
+          "line": 239,
+          "end_line": 239,
+          "cwe": [
+            915
+          ],
+          "snippet": "role=request.form.get(\"role\"); email=request.form.get(\"email\",\"\")",
+          "extra": {}
+        }
+      ],
+      "related_ids": [],
+      "code": "role=request.form.get(\"role\"); email=request.form.get(\"email\",\"\")",
+      "verdict": "actionable",
+      "severity": "critical",
+      "confidence": "medium",
+      "severity_rationale": [
+        "Base severity for Privilege field accepted from the request (mass assignment) is critical.",
+        "Attacker-controlled input reaches the sink (no change)."
+      ],
+      "confidence_rationale": [
+        "Highest scanner confidence is low (0.35).",
+        "+0.15: our own code-context analysis traced attacker input to the sink.",
+        "Final score 0.50."
+      ],
+      "stride": [
+        {
+          "category": "Elevation of Privilege",
+          "reasoning": "The caller supplies their own role/privilege value and the server stores it with no authorisation check, so any user can promote themselves."
+        }
+      ],
+      "evidence": [
+        "Reachable by: any logged-in user (route `/profile`)",
+        "`email` comes from the request (line 239) and is written to the database at line 241 with no authorisation check on the caller.",
+        "No allow-list, role comparison or `abort(403)` found for this value."
+      ],
+      "explanation": "Reported by builtin-ast (builtin-ast:privileged-field-from-request). Validated against the surrounding code: this looks like a real issue.",
+      "impact": "Any authenticated user can grant themselves admin/author rights.",
+      "remediation": "Never read role/privilege fields from user input. Update only an allow-list of safe fields, and change roles through an admin-only endpoint with an explicit authorisation check.",
+      "review_status": "pending human review",
+      "fingerprint": "ea455b567774b7fe",
+      "suppression": null
+    },
+    {
+      "id": "SR-003",
+      "title": "Hard-coded secret or credential",
+      "file": "app.py",
+      "line": 7,
+      "end_line": 7,
+      "vuln_class": "hardcoded_secret",
+      "cwe": [
+        798
+      ],
+      "sources": [
+        {
+          "scanner": "builtin-ast",
+          "rule_id": "builtin.flask-secret-key-literal",
+          "severity": "high",
+          "confidence": "medium",
+          "message": "`SECRET_KEY` is a literal or has a literal fallback committed in source.",
+          "line": 7,
+          "end_line": 7,
+          "cwe": [
+            798
+          ],
+          "snippet": "app.config[\"SECRET_KEY\"] = os.environ.get(\"SECRET_KEY\", \"cyberrange-dev-secret-change-me\")",
+          "extra": {}
+        }
+      ],
+      "related_ids": [],
+      "code": "app.config[\"SECRET_KEY\"] = os.environ.get(\"SECRET_KEY\", \"cyberrange-dev-secret-change-me\")",
+      "verdict": "actionable",
+      "severity": "high",
+      "confidence": "medium",
+      "severity_rationale": [
+        "Base severity for Hard-coded secret or credential is high."
+      ],
+      "confidence_rationale": [
+        "Highest scanner confidence is medium (0.55).",
+        "Final score 0.55."
+      ],
+      "stride": [
+        {
+          "category": "Information Disclosure",
+          "reasoning": "The secret is stored in source control, so anyone with repository or source access (including via a file-read bug) learns it."
+        },
+        {
+          "category": "Spoofing",
+          "reasoning": "A known signing key / credential lets an attacker forge sessions or authenticate as someone else."
+        }
+      ],
+      "evidence": [
+        "The key is read from the environment but falls back to a literal committed in source; if the variable is missing the app silently runs with a publicly known key.",
+        "Code: `app.config[\"SECRET_KEY\"] = os.environ.get(\"SECRET_KEY\", \"cyberrange-dev-secret-change-me\")`"
+      ],
+      "explanation": "Reported by builtin-ast (builtin-ast:flask-secret-key-literal). Validated against the surrounding code: this looks like a real issue.",
+      "impact": "Anyone who can read the code can forge Flask session cookies or reuse the credential.",
+      "remediation": "Load secrets from the environment or a secret store and fail closed when missing (`os.environ[\"SECRET_KEY\"]`, no default). Rotate any value that was committed.",
+      "review_status": "pending human review",
+      "fingerprint": "909673cf1da6aa32",
+      "suppression": null
+    },
+    {
+      "id": "SR-004",
+      "title": "Server-side template injection in `page()`",
+      "file": "app.py",
+      "line": 29,
+      "end_line": 29,
+      "vuln_class": "ssti",
+      "cwe": [
+        1336
+      ],
+      "sources": [
+        {
+          "scanner": "builtin-ast",
+          "rule_id": "builtin.render-template-string-nonliteral",
+          "severity": "high",
+          "confidence": "low",
+          "message": "render_template_string() receives a non-literal template source.",
+          "line": 29,
+          "end_line": 29,
+          "cwe": [
+            1336
+          ],
+          "snippet": "return render_template_string(LAYOUT, body=render_template_string(body, **kwargs))",
+          "extra": {}
+        },
+        {
+          "scanner": "builtin-ast",
+          "rule_id": "builtin.render-template-string-nonliteral",
+          "severity": "high",
+          "confidence": "low",
+          "message": "render_template_string() receives a non-literal template source.",
+          "line": 29,
+          "end_line": 29,
+          "cwe": [
+            1336
+          ],
+          "snippet": "return render_template_string(LAYOUT, body=render_template_string(body, **kwargs))",
+          "extra": {}
+        }
+      ],
+      "related_ids": [],
+      "code": "return render_template_string(LAYOUT, body=render_template_string(body, **kwargs))",
+      "verdict": "actionable",
+      "severity": "high",
+      "confidence": "medium",
+      "severity_rationale": [
+        "Base severity for Server-side template injection is high.",
+        "Attacker-controlled input reaches the sink (no change)."
+      ],
+      "confidence_rationale": [
+        "Highest scanner confidence is low (0.35).",
+        "+0.15: our own code-context analysis traced attacker input to the sink.",
+        "Final score 0.50."
+      ],
+      "stride": [
+        {
+          "category": "Tampering",
+          "reasoning": "Data that reaches the template engine is executed as template code, letting the attacker change server-side behaviour."
+        },
+        {
+          "category": "Elevation of Privilege",
+          "reasoning": "Jinja expressions can reach Python objects (config, os), which commonly leads to secret disclosure and code execution on the server."
+        },
+        {
+          "category": "Information Disclosure",
+          "reasoning": "`{{ config }}` style payloads expose SECRET_KEY and other server configuration."
+        }
+      ],
+      "evidence": [
+        "Reachable by: not a route handler (helper function).",
+        "Template source is the parameter `body` of helper `page()`; the risk depends on its call sites.",
+        "Call sites: 5 pass a literal, 6 pass built strings.",
+        "Request data reaches the template source at call site line(s) 260 (attacker can submit `{{...}}` expressions).",
+        "2 render_template_string() calls on these lines were assessed; the riskiest verdict is reported."
+      ],
+      "explanation": "Reported by builtin-ast (builtin-ast:render-template-string-nonliteral, builtin-ast:render-template-string-nonliteral). Validated against the surrounding code: this looks like a real issue.",
+      "impact": "Disclosure of server configuration (including SECRET_KEY) and potentially remote code execution.",
+      "remediation": "Never pass user- or data-derived text as the *template source*. Use a fixed template and pass data as variables: `render_template_string(FIXED, value=value)`.",
+      "review_status": "pending human review",
+      "fingerprint": "abd519d57d6795bc",
+      "suppression": null
+    },
+    {
+      "id": "SR-005",
+      "title": "Path traversal in `challenge_file()`",
+      "file": "app.py",
+      "line": 252,
+      "end_line": 252,
+      "vuln_class": "path_traversal",
+      "cwe": [
+        22
+      ],
+      "sources": [
+        {
+          "scanner": "builtin-ast",
+          "rule_id": "builtin.send-file-dynamic",
+          "severity": "high",
+          "confidence": "low",
+          "message": "send_file() is called with a computed path.",
+          "line": 252,
+          "end_line": 252,
+          "cwe": [
+            22
+          ],
+          "snippet": "return send_file(path,as_attachment=True)",
+          "extra": {}
+        }
+      ],
+      "related_ids": [],
+      "code": "return send_file(path,as_attachment=True)",
+      "verdict": "actionable",
+      "severity": "high",
+      "confidence": "medium",
+      "severity_rationale": [
+        "Base severity for Path traversal is high.",
+        "Attacker-controlled input reaches the sink (no change)."
+      ],
+      "confidence_rationale": [
+        "Highest scanner confidence is low (0.35).",
+        "+0.15: our own code-context analysis traced attacker input to the sink.",
+        "Final score 0.50."
+      ],
+      "stride": [
+        {
+          "category": "Information Disclosure",
+          "reasoning": "A user-controlled path segment can point outside the intended folder and download source code, the database or secrets."
+        }
+      ],
+      "evidence": [
+        "Reachable by: any logged-in user (route `/challenge-file/<path:filename>`)",
+        "Attacker-controlled path reaches send_file() -> line 249: route parameter <path:filename> (attacker-chosen string)",
+        "No `send_from_directory`, `secure_filename` or realpath+prefix check found.",
+        "`os.path.exists()` only checks existence; it does not restrict the directory, so it is not a mitigation."
+      ],
+      "explanation": "Reported by builtin-ast (builtin-ast:send-file-dynamic). Validated against the surrounding code: this looks like a real issue.",
+      "impact": "Arbitrary file read from the server (source code, SQLite database, configuration).",
+      "remediation": "Use `flask.send_from_directory(BASE, filename)` (it enforces containment) or resolve with `os.path.realpath` and verify it starts with the allowed base directory.",
+      "review_status": "pending human review",
+      "fingerprint": "528623d08f123d61",
+      "suppression": null
+    },
+    {
+      "id": "SR-006",
+      "title": "SQL injection in `search()`",
+      "file": "app.py",
+      "line": 258,
+      "end_line": 259,
+      "vuln_class": "sql_injection",
+      "cwe": [
+        89
+      ],
+      "sources": [
+        {
+          "scanner": "builtin-ast",
+          "rule_id": "builtin.string-built-query",
+          "severity": "high",
+          "confidence": "medium",
+          "message": "SQL statement is built by string formatting instead of bound parameters.",
+          "line": 258,
+          "end_line": 259,
+          "cwe": [
+            89
+          ],
+          "snippet": "sql=f\"SELECT id,title,category,points FROM challenges WHERE title LIKE '%{q}%' OR category LIKE '%{q}%'\" rows=db().execute(sql).fetchall()",
+          "extra": {}
+        }
+      ],
+      "related_ids": [
+        "SR-007"
+      ],
+      "code": "sql=f\"SELECT id,title,category,points FROM challenges WHERE title LIKE '%{q}%' OR category LIKE '%{q}%'\" rows=db().execute(sql).fetchall()",
+      "verdict": "actionable",
+      "severity": "high",
+      "confidence": "medium",
+      "severity_rationale": [
+        "Base severity for SQL injection is high.",
+        "Attacker-controlled input reaches the sink (no change)."
+      ],
+      "confidence_rationale": [
+        "Highest scanner confidence is medium (0.55).",
+        "+0.15: our own code-context analysis traced attacker input to the sink.",
+        "Final score 0.70."
+      ],
+      "stride": [
+        {
+          "category": "Tampering",
+          "reasoning": "Attacker-controlled text becomes part of the SQL statement, so the attacker can change what the query does (read, modify or delete rows)."
+        },
+        {
+          "category": "Information Disclosure",
+          "reasoning": "UNION/boolean/error-based payloads can read tables the endpoint was never meant to expose (password hashes, flags)."
+        }
+      ],
+      "evidence": [
+        "Reachable by: any logged-in user (route `/search`)",
+        "Query is built by string formatting at line 258: `sql=f\"SELECT id,title,category,points FROM challenges WHERE title LIKE '%{q}%' OR category LIKE '%{q}%'\"`",
+        "Attacker-controlled input is interpolated into the SQL text -> line 257: request data: q=request.args.get(\"q\",\"\"); line 257: request data: q=request.args.get(\"q\",\"\")"
+      ],
+      "explanation": "Reported by builtin-ast (builtin-ast:string-built-query). Validated against the surrounding code: this looks like a real issue.",
+      "impact": "Read or modify any data in the database and, when the query is used for authentication, bypass login.",
+      "remediation": "Use bound parameters (`db.execute(\"... WHERE x = ?\", (value,))`). Never build SQL with %, f-strings, + or .format().",
+      "review_status": "pending human review",
+      "fingerprint": "b86b56c13bdc1411",
+      "suppression": null
+    },
+    {
+      "id": "SR-007",
+      "title": "Cross-site scripting / unescaped HTML in `search()`",
+      "file": "app.py",
+      "line": 260,
+      "end_line": 261,
+      "vuln_class": "xss",
+      "cwe": [
+        79
+      ],
+      "sources": [
+        {
+          "scanner": "builtin-ast",
+          "rule_id": "builtin.tainted-html-sink",
+          "severity": "medium",
+          "confidence": "low",
+          "message": "Request or database data reaches HTML/template text without escaping.",
+          "line": 260,
+          "end_line": 261,
+          "cwe": [
+            79
+          ],
+          "snippet": "return page(\"<h1>Search</h1><form><input name=q value='\"+q+\"'><button>Search</button></form><ul>\"+ \"\".join(f\"<li><a href=/challenge/{r['id']}>{r['title']}</a></li>\" for r in rows)+\"</ul>\")",
+          "extra": {}
+        }
+      ],
+      "related_ids": [
+        "SR-006"
+      ],
+      "code": "return page(\"<h1>Search</h1><form><input name=q value='\"+q+\"'><button>Search</button></form><ul>\"+ \"\".join(f\"<li><a href=/challenge/{r['id']}>{r['title']}</a></li>\" for r in rows)+\"</ul>\")",
+      "verdict": "actionable",
+      "severity": "medium",
+      "confidence": "medium",
+      "severity_rationale": [
+        "Base severity for Cross-site scripting / unescaped HTML is medium.",
+        "Attacker-controlled input reaches the sink (no change)."
+      ],
+      "confidence_rationale": [
+        "Highest scanner confidence is low (0.35).",
+        "+0.15: our own code-context analysis traced attacker input to the sink.",
+        "Final score 0.50."
+      ],
+      "stride": [
+        {
+          "category": "Tampering",
+          "reasoning": "Injected markup changes the page other users see and run, altering application behaviour in their browser."
+        },
+        {
+          "category": "Spoofing",
+          "reasoning": "Script running in a victim's session can act as that victim (steal the session, submit forms)."
+        }
+      ],
+      "evidence": [
+        "Reachable by: any logged-in user (route `/search`)",
+        "Request data reaches HTML/template text without escaping -> line 257: request data: q=request.args.get(\"q\",\"\")",
+        "`page()` compiles its argument as a Jinja template, so the same flaw also allows template injection (`{{7*7}}`)."
+      ],
+      "explanation": "Reported by builtin-ast (builtin-ast:tainted-html-sink). Validated against the surrounding code: this looks like a real issue.",
+      "impact": "Script execution in other users' browsers: session abuse, defacement, actions performed as the victim.",
+      "remediation": "Escape output (Jinja `{{ value }}` auto-escapes; use `markupsafe.escape()` when concatenating). Avoid `|safe` and string-built HTML; render real templates with variables.",
+      "review_status": "pending human review",
+      "fingerprint": "154b358131520288",
+      "suppression": null
+    },
+    {
+      "id": "SR-008",
+      "title": "Unsafe file upload / arbitrary file write in `new_challenge()`",
+      "file": "app.py",
+      "line": 277,
+      "end_line": 277,
+      "vuln_class": "unrestricted_upload",
+      "cwe": [
+        434
+      ],
+      "sources": [
+        {
+          "scanner": "builtin-ast",
+          "rule_id": "builtin.unsanitised-save",
+          "severity": "high",
+          "confidence": "low",
+          "message": "Uploaded file is saved to a computed path.",
+          "line": 277,
+          "end_line": 277,
+          "cwe": [
+            434
+          ],
+          "snippet": "f.save(os.path.join(app.config[\"UPLOAD_FOLDER\"],filename))",
+          "extra": {}
+        }
+      ],
+      "related_ids": [],
+      "code": "f.save(os.path.join(app.config[\"UPLOAD_FOLDER\"],filename))",
+      "verdict": "actionable",
+      "severity": "medium",
+      "confidence": "medium",
+      "severity_rationale": [
+        "Base severity for Unsafe file upload / arbitrary file write is high.",
+        "Attacker-controlled input reaches the sink (no change).",
+        "-1: the route requires a privileged role (admin/author)."
+      ],
+      "confidence_rationale": [
+        "Highest scanner confidence is low (0.35).",
+        "+0.15: our own code-context analysis traced attacker input to the sink.",
+        "Final score 0.50."
+      ],
+      "stride": [
+        {
+          "category": "Tampering",
+          "reasoning": "A client-chosen filename decides where the server writes, so files can be created or overwritten outside the upload folder."
+        },
+        {
+          "category": "Elevation of Privilege",
+          "reasoning": "Overwriting application files or planting code can turn a file-upload feature into code execution."
+        }
+      ],
+      "evidence": [
+        "Reachable by: logged-in user with role admin/author (route `/manage/new`)",
+        "Client-supplied filename reaches save() unsanitised -> line 274: request data: f=request.files.get(\"file\"); filename=None",
+        "No `secure_filename()` call, extension allow-list or containment check in the function."
+      ],
+      "explanation": "Reported by builtin-ast (builtin-ast:unsanitised-save). Validated against the surrounding code: this looks like a real issue.",
+      "impact": "Write files at attacker-chosen paths; may overwrite code/config or plant payloads.",
+      "remediation": "Pass the filename through `werkzeug.utils.secure_filename()`, reject empty results, restrict extensions and size, and store under a server-generated name.",
+      "review_status": "pending human review",
+      "fingerprint": "b514de1f315a02be",
+      "suppression": null
+    },
+    {
+      "id": "SR-009",
+      "title": "Flask debug mode enabled",
+      "file": "app.py",
+      "line": 320,
+      "end_line": 320,
+      "vuln_class": "debug_enabled",
+      "cwe": [
+        489
+      ],
+      "sources": [
+        {
+          "scanner": "builtin-ast",
+          "rule_id": "builtin.flask-debug-true",
+          "severity": "high",
+          "confidence": "high",
+          "message": "Flask is started with debug=True.",
+          "line": 320,
+          "end_line": 320,
+          "cwe": [
+            489
+          ],
+          "snippet": "app.run(host=\"127.0.0.1\",port=5000,debug=True)",
+          "extra": {}
+        }
+      ],
+      "related_ids": [],
+      "code": "app.run(host=\"127.0.0.1\",port=5000,debug=True)",
+      "verdict": "actionable",
+      "severity": "low",
+      "confidence": "high",
+      "severity_rationale": [
+        "Base severity for Flask debug mode enabled is high.",
+        "Set to low: contextual override (see evidence)."
+      ],
+      "confidence_rationale": [
+        "Highest scanner confidence is high (0.75).",
+        "Final score 0.75."
+      ],
+      "stride": [
+        {
+          "category": "Information Disclosure",
+          "reasoning": "The Werkzeug debugger shows source code, variables and stack traces to anyone who triggers an error."
+        },
+        {
+          "category": "Elevation of Privilege",
+          "reasoning": "The interactive debugger console executes arbitrary Python if reached (protected only by a guessable PIN in some setups)."
+        }
+      ],
+      "evidence": [
+        "`app.run(debug=True)` at line 320; guarded by `if __name__ == '__main__'`: True; host: 127.0.0.1.",
+        "Only active when the file is executed directly and bound to loopback, so exposure is limited to the local machine. It becomes serious if this entry point is used on a server or the host is changed to 0.0.0.0."
+      ],
+      "explanation": "Reported by builtin-ast (builtin-ast:flask-debug-true). Validated against the surrounding code: this looks like a real issue.",
+      "impact": "Source/secret disclosure and, if exposed beyond localhost, remote code execution through the debugger console.",
+      "remediation": "Drive debug from configuration (`debug=os.environ.get('FLASK_DEBUG') == '1'`), never enable it in deployed environments, and bind to 127.0.0.1 only.",
+      "review_status": "pending human review",
+      "fingerprint": "9d4e164342aeed66",
+      "suppression": null
+    },
+    {
+      "id": "SR-010",
+      "title": "Cross-site scripting / unescaped HTML",
+      "file": "app.py",
+      "line": 24,
+      "end_line": 24,
+      "vuln_class": "xss",
+      "cwe": [
+        79
+      ],
+      "sources": [
+        {
+          "scanner": "builtin-ast",
+          "rule_id": "builtin.jinja-safe-filter",
+          "severity": "medium",
+          "confidence": "low",
+          "message": "`|safe` disables Jinja auto-escaping.",
+          "line": 24,
+          "end_line": 24,
+          "cwe": [
+            79
+          ],
+          "snippet": "{{ body|safe }}",
+          "extra": {}
+        }
+      ],
+      "related_ids": [],
+      "code": "{{ body|safe }}",
+      "verdict": "needs_review",
+      "severity": "low",
+      "confidence": "low",
+      "severity_rationale": [
+        "Base severity for Cross-site scripting / unescaped HTML is medium.",
+        "-1: no attacker-controlled source was demonstrated."
+      ],
+      "confidence_rationale": [
+        "Highest scanner confidence is low (0.35).",
+        "-0.20: no attacker-controlled source demonstrated.",
+        "Final score 0.15."
+      ],
+      "stride": [
+        {
+          "category": "Tampering",
+          "reasoning": "Injected markup changes the page other users see and run, altering application behaviour in their browser."
+        },
+        {
+          "category": "Spoofing",
+          "reasoning": "Script running in a victim's session can act as that victim (steal the session, submit forms)."
+        }
+      ],
+      "evidence": [
+        "`{{ body|safe }}` disables auto-escaping for `body`.",
+        "`body` is not tied to a request or database source in this file. In a base layout this usually passes through already-rendered HTML; whether it is safe depends on how callers build that HTML (see related XSS findings)."
+      ],
+      "explanation": "Reported by builtin-ast (builtin-ast:jinja-safe-filter). Scanner reported it, but the code context does not settle whether it is exploitable; a human should decide.",
+      "impact": "Script execution in other users' browsers: session abuse, defacement, actions performed as the victim.",
+      "remediation": "Escape output (Jinja `{{ value }}` auto-escapes; use `markupsafe.escape()` when concatenating). Avoid `|safe` and string-built HTML; render real templates with variables.",
+      "review_status": "pending human review",
+      "fingerprint": "3e60685a303bd227",
+      "suppression": null
+    },
+    {
+      "id": "SR-011",
+      "title": "Cross-site scripting / unescaped HTML in `dashboard()`",
+      "file": "app.py",
+      "line": 167,
+      "end_line": 167,
+      "vuln_class": "xss",
+      "cwe": [
+        79
+      ],
+      "sources": [
+        {
+          "scanner": "builtin-ast",
+          "rule_id": "builtin.tainted-html-sink",
+          "severity": "medium",
+          "confidence": "low",
+          "message": "Request or database data reaches HTML/template text without escaping.",
+          "line": 167,
+          "end_line": 167,
+          "cwe": [
+            79
+          ],
+          "snippet": "return page(body)",
+          "extra": {}
+        }
+      ],
+      "related_ids": [],
+      "code": "return page(body)",
+      "verdict": "needs_review",
+      "severity": "low",
+      "confidence": "low",
+      "severity_rationale": [
+        "Base severity for Cross-site scripting / unescaped HTML is medium.",
+        "-1: dangerous value comes from stored data, which an attacker must first plant."
+      ],
+      "confidence_rationale": [
+        "Highest scanner confidence is low (0.35).",
+        "No change: only stored data reaches the sink.",
+        "Final score 0.35."
+      ],
+      "stride": [
+        {
+          "category": "Tampering",
+          "reasoning": "Injected markup changes the page other users see and run, altering application behaviour in their browser."
+        },
+        {
+          "category": "Spoofing",
+          "reasoning": "Script running in a victim's session can act as that victim (steal the session, submit forms)."
+        }
+      ],
+      "evidence": [
+        "Reachable by: any logged-in user (route `/dashboard`)",
+        "Database-sourced values are concatenated into HTML without escaping -> line 162: database read: comps=db().execute(\"SELECT * FROM competitions ORDER BY id DESC\").fetc; line 163: database read: anns=db().execute(\"SELECT announcements.*,users.username author FROM a",
+        "Exploitable only if a user can store markup in those fields (check who can write them)."
+      ],
+      "explanation": "Reported by builtin-ast (builtin-ast:tainted-html-sink). Scanner reported it, but the code context does not settle whether it is exploitable; a human should decide.",
+      "impact": "Script execution in other users' browsers: session abuse, defacement, actions performed as the victim.",
+      "remediation": "Escape output (Jinja `{{ value }}` auto-escapes; use `markupsafe.escape()` when concatenating). Avoid `|safe` and string-built HTML; render real templates with variables.",
+      "review_status": "pending human review",
+      "fingerprint": "6c6506fa4931a642",
+      "suppression": null
+    },
+    {
+      "id": "SR-012",
+      "title": "Cross-site scripting / unescaped HTML in `competition()`",
+      "file": "app.py",
+      "line": 178,
+      "end_line": 178,
+      "vuln_class": "xss",
+      "cwe": [
+        79
+      ],
+      "sources": [
+        {
+          "scanner": "builtin-ast",
+          "rule_id": "builtin.tainted-html-sink",
+          "severity": "medium",
+          "confidence": "low",
+          "message": "Request or database data reaches HTML/template text without escaping.",
+          "line": 178,
+          "end_line": 178,
+          "cwe": [
+            79
+          ],
+          "snippet": "return page(body)",
+          "extra": {}
+        }
+      ],
+      "related_ids": [],
+      "code": "return page(body)",
+      "verdict": "needs_review",
+      "severity": "low",
+      "confidence": "low",
+      "severity_rationale": [
+        "Base severity for Cross-site scripting / unescaped HTML is medium.",
+        "-1: dangerous value comes from stored data, which an attacker must first plant."
+      ],
+      "confidence_rationale": [
+        "Highest scanner confidence is low (0.35).",
+        "No change: only stored data reaches the sink.",
+        "Final score 0.35."
+      ],
+      "stride": [
+        {
+          "category": "Tampering",
+          "reasoning": "Injected markup changes the page other users see and run, altering application behaviour in their browser."
+        },
+        {
+          "category": "Spoofing",
+          "reasoning": "Script running in a victim's session can act as that victim (steal the session, submit forms)."
+        }
+      ],
+      "evidence": [
+        "Reachable by: any logged-in user (route `/competition/<int:cid>`)",
+        "Database-sourced values are concatenated into HTML without escaping -> line 172: database read: comp=db().execute(\"SELECT * FROM competitions WHERE id=?\",(cid,)).fetc; line 174: database read: rows=db().execute(\"SELECT * FROM challenges WHERE competition_id=?\",(c",
+        "Exploitable only if a user can store markup in those fields (check who can write them)."
+      ],
+      "explanation": "Reported by builtin-ast (builtin-ast:tainted-html-sink). Scanner reported it, but the code context does not settle whether it is exploitable; a human should decide.",
+      "impact": "Script execution in other users' browsers: session abuse, defacement, actions performed as the victim.",
+      "remediation": "Escape output (Jinja `{{ value }}` auto-escapes; use `markupsafe.escape()` when concatenating). Avoid `|safe` and string-built HTML; render real templates with variables.",
+      "review_status": "pending human review",
+      "fingerprint": "6c6506fa4931a642",
+      "suppression": null
+    },
+    {
+      "id": "SR-013",
+      "title": "Cross-site scripting / unescaped HTML in `challenge()`",
+      "file": "app.py",
+      "line": 186,
+      "end_line": 186,
+      "vuln_class": "xss",
+      "cwe": [
+        79
+      ],
+      "sources": [
+        {
+          "scanner": "builtin-ast",
+          "rule_id": "builtin.jinja-safe-filter",
+          "severity": "medium",
+          "confidence": "low",
+          "message": "`|safe` disables Jinja auto-escaping.",
+          "line": 186,
+          "end_line": 186,
+          "cwe": [
+            79
+          ],
+          "snippet": "<div class=card>{{c.description|safe}}</div>",
+          "extra": {}
+        }
+      ],
+      "related_ids": [],
+      "code": "<div class=card>{{c.description|safe}}</div>",
+      "verdict": "needs_review",
+      "severity": "low",
+      "confidence": "low",
+      "severity_rationale": [
+        "Base severity for Cross-site scripting / unescaped HTML is medium.",
+        "-1: dangerous value comes from stored data, which an attacker must first plant."
+      ],
+      "confidence_rationale": [
+        "Highest scanner confidence is low (0.35).",
+        "No change: only stored data reaches the sink.",
+        "Final score 0.35."
+      ],
+      "stride": [
+        {
+          "category": "Tampering",
+          "reasoning": "Injected markup changes the page other users see and run, altering application behaviour in their browser."
+        },
+        {
+          "category": "Spoofing",
+          "reasoning": "Script running in a victim's session can act as that victim (steal the session, submit forms)."
+        }
+      ],
+      "evidence": [
+        "`{{ c.description|safe }}` disables auto-escaping for `c.description`.",
+        "Reachable by: any logged-in user (route `/challenge/<int:challenge_id>`)",
+        "`c` is derived from: line 183: database read: c=db().execute(\"SELECT * FROM challenges WHERE id=?\",(challenge_id,)).",
+        "Stored XSS if the field can contain user-authored markup (e.g. challenge descriptions written by authors)."
+      ],
+      "explanation": "Reported by builtin-ast (builtin-ast:jinja-safe-filter). Scanner reported it, but the code context does not settle whether it is exploitable; a human should decide.",
+      "impact": "Script execution in other users' browsers: session abuse, defacement, actions performed as the victim.",
+      "remediation": "Escape output (Jinja `{{ value }}` auto-escapes; use `markupsafe.escape()` when concatenating). Avoid `|safe` and string-built HTML; render real templates with variables.",
+      "review_status": "pending human review",
+      "fingerprint": "2781b53d6aa7a014",
+      "suppression": null
+    },
+    {
+      "id": "SR-014",
+      "title": "Cross-site scripting / unescaped HTML in `leaderboard()`",
+      "file": "app.py",
+      "line": 215,
+      "end_line": 216,
+      "vuln_class": "xss",
+      "cwe": [
+        79
+      ],
+      "sources": [
+        {
+          "scanner": "builtin-ast",
+          "rule_id": "builtin.tainted-html-sink",
+          "severity": "medium",
+          "confidence": "low",
+          "message": "Request or database data reaches HTML/template text without escaping.",
+          "line": 215,
+          "end_line": 216,
+          "cwe": [
+            79
+          ],
+          "snippet": "return page(\"<h1>Leaderboard</h1><table><tr><th>Team</th><th>Score</th></tr>\"+ \"\".join(f\"<tr><td>{r['name']}</td><td>{r['score']}</td></tr>\" for r in rows)+\"</table>\")",
+          "extra": {}
+        }
+      ],
+      "related_ids": [],
+      "code": "return page(\"<h1>Leaderboard</h1><table><tr><th>Team</th><th>Score</th></tr>\"+ \"\".join(f\"<tr><td>{r['name']}</td><td>{r['score']}</td></tr>\" for r in rows)+\"</table>\")",
+      "verdict": "needs_review",
+      "severity": "low",
+      "confidence": "low",
+      "severity_rationale": [
+        "Base severity for Cross-site scripting / unescaped HTML is medium.",
+        "-1: dangerous value comes from stored data, which an attacker must first plant."
+      ],
+      "confidence_rationale": [
+        "Highest scanner confidence is low (0.35).",
+        "No change: only stored data reaches the sink.",
+        "Final score 0.35."
+      ],
+      "stride": [
+        {
+          "category": "Tampering",
+          "reasoning": "Injected markup changes the page other users see and run, altering application behaviour in their browser."
+        },
+        {
+          "category": "Spoofing",
+          "reasoning": "Script running in a victim's session can act as that victim (steal the session, submit forms)."
+        }
+      ],
+      "evidence": [
+        "Reachable by: any logged-in user (route `/leaderboard/<int:cid>`)",
+        "Database-sourced values are concatenated into HTML without escaping -> line 213: database read: rows=db().execute(\"\"\"SELECT t.name,COALESCE(SUM(s.points_awarded),0) s",
+        "Exploitable only if a user can store markup in those fields (check who can write them)."
+      ],
+      "explanation": "Reported by builtin-ast (builtin-ast:tainted-html-sink). Scanner reported it, but the code context does not settle whether it is exploitable; a human should decide.",
+      "impact": "Script execution in other users' browsers: session abuse, defacement, actions performed as the victim.",
+      "remediation": "Escape output (Jinja `{{ value }}` auto-escapes; use `markupsafe.escape()` when concatenating). Avoid `|safe` and string-built HTML; render real templates with variables.",
+      "review_status": "pending human review",
+      "fingerprint": "3f16ae53ab749718",
+      "suppression": null
+    },
+    {
+      "id": "SR-015",
+      "title": "Cross-site scripting / unescaped HTML in `team_detail()`",
+      "file": "app.py",
+      "line": 224,
+      "end_line": 224,
+      "vuln_class": "xss",
+      "cwe": [
+        79
+      ],
+      "sources": [
+        {
+          "scanner": "builtin-ast",
+          "rule_id": "builtin.tainted-html-sink",
+          "severity": "medium",
+          "confidence": "low",
+          "message": "Request or database data reaches HTML/template text without escaping.",
+          "line": 224,
+          "end_line": 224,
+          "cwe": [
+            79
+          ],
+          "snippet": "return page(\"<h1>Team: \"+t[\"name\"]+\"</h1><ul>\"+\"\".join(f\"<li>{m['username']} \u2014 {m['member_role']}</li>\" for m in members)+\"</ul><a href=/api/team/\"+str(team_id)+\"/activity>Activity API</a>\")",
+          "extra": {}
+        }
+      ],
+      "related_ids": [],
+      "code": "return page(\"<h1>Team: \"+t[\"name\"]+\"</h1><ul>\"+\"\".join(f\"<li>{m['username']} \u2014 {m['member_role']}</li>\" for m in members)+\"</ul><a href=/api/team/\"+str(team_id)+\"/activity>Activity API</a>\")",
+      "verdict": "needs_review",
+      "severity": "low",
+      "confidence": "low",
+      "severity_rationale": [
+        "Base severity for Cross-site scripting / unescaped HTML is medium.",
+        "-1: dangerous value comes from stored data, which an attacker must first plant."
+      ],
+      "confidence_rationale": [
+        "Highest scanner confidence is low (0.35).",
+        "No change: only stored data reaches the sink.",
+        "Final score 0.35."
+      ],
+      "stride": [
+        {
+          "category": "Tampering",
+          "reasoning": "Injected markup changes the page other users see and run, altering application behaviour in their browser."
+        },
+        {
+          "category": "Spoofing",
+          "reasoning": "Script running in a victim's session can act as that victim (steal the session, submit forms)."
+        }
+      ],
+      "evidence": [
+        "Reachable by: any logged-in user (route `/team/<int:team_id>`)",
+        "Database-sourced values are concatenated into HTML without escaping -> line 221: database read: t=db().execute(\"SELECT * FROM teams WHERE id=?\",(team_id,)).fetchone(); line 223: database read: members=db().execute(\"SELECT users.username,members.member_role FROM m",
+        "Exploitable only if a user can store markup in those fields (check who can write them)."
+      ],
+      "explanation": "Reported by builtin-ast (builtin-ast:tainted-html-sink). Scanner reported it, but the code context does not settle whether it is exploitable; a human should decide.",
+      "impact": "Script execution in other users' browsers: session abuse, defacement, actions performed as the victim.",
+      "remediation": "Escape output (Jinja `{{ value }}` auto-escapes; use `markupsafe.escape()` when concatenating). Avoid `|safe` and string-built HTML; render real templates with variables.",
+      "review_status": "pending human review",
+      "fingerprint": "81e15dbc225a97f6",
+      "suppression": null
+    },
+    {
+      "id": "SR-016",
+      "title": "Cross-site scripting / unescaped HTML in `manage()`",
+      "file": "app.py",
+      "line": 267,
+      "end_line": 268,
+      "vuln_class": "xss",
+      "cwe": [
+        79
+      ],
+      "sources": [
+        {
+          "scanner": "builtin-ast",
+          "rule_id": "builtin.tainted-html-sink",
+          "severity": "medium",
+          "confidence": "low",
+          "message": "Request or database data reaches HTML/template text without escaping.",
+          "line": 267,
+          "end_line": 268,
+          "cwe": [
+            79
+          ],
+          "snippet": "return page(\"<h1>Challenge Management</h1><a href=/manage/new>New challenge</a><ul>\"+ \"\".join(f\"<li>{r['title']} \u00b7 {r['points']} points</li>\" for r in rows)+\"</ul>\")",
+          "extra": {}
+        }
+      ],
+      "related_ids": [],
+      "code": "return page(\"<h1>Challenge Management</h1><a href=/manage/new>New challenge</a><ul>\"+ \"\".join(f\"<li>{r['title']} \u00b7 {r['points']} points</li>\" for r in rows)+\"</ul>\")",
+      "verdict": "needs_review",
+      "severity": "info",
+      "confidence": "low",
+      "severity_rationale": [
+        "Base severity for Cross-site scripting / unescaped HTML is medium.",
+        "-1: the route requires a privileged role (admin/author).",
+        "-1: dangerous value comes from stored data, which an attacker must first plant."
+      ],
+      "confidence_rationale": [
+        "Highest scanner confidence is low (0.35).",
+        "No change: only stored data reaches the sink.",
+        "Final score 0.35."
+      ],
+      "stride": [
+        {
+          "category": "Tampering",
+          "reasoning": "Injected markup changes the page other users see and run, altering application behaviour in their browser."
+        },
+        {
+          "category": "Spoofing",
+          "reasoning": "Script running in a victim's session can act as that victim (steal the session, submit forms)."
+        }
+      ],
+      "evidence": [
+        "Reachable by: logged-in user with role admin/author (route `/manage`)",
+        "Database-sourced values are concatenated into HTML without escaping -> line 266: database read: rows=db().execute(\"SELECT * FROM challenges\").fetchall()",
+        "Exploitable only if a user can store markup in those fields (check who can write them)."
+      ],
+      "explanation": "Reported by builtin-ast (builtin-ast:tainted-html-sink). Scanner reported it, but the code context does not settle whether it is exploitable; a human should decide.",
+      "impact": "Script execution in other users' browsers: session abuse, defacement, actions performed as the victim.",
+      "remediation": "Escape output (Jinja `{{ value }}` auto-escapes; use `markupsafe.escape()` when concatenating). Avoid `|safe` and string-built HTML; render real templates with variables.",
+      "review_status": "pending human review",
+      "fingerprint": "eebb614577d2b50c",
+      "suppression": null
+    },
+    {
+      "id": "SR-017",
+      "title": "Cross-site scripting / unescaped HTML in `test_nested_dangerous_template_call_is_not_hidden_by_safe_outer_call()`",
+      "file": "tests/test_security_agent.py",
+      "line": 195,
+      "end_line": 195,
+      "vuln_class": "xss",
+      "cwe": [
+        79
+      ],
+      "sources": [
+        {
+          "scanner": "builtin-ast",
+          "rule_id": "builtin.jinja-safe-filter",
+          "severity": "medium",
+          "confidence": "low",
+          "message": "`|safe` disables Jinja auto-escaping.",
+          "line": 195,
+          "end_line": 195,
+          "cwe": [
+            79
+          ],
+          "snippet": "LAYOUT = \"<html>{{ body|safe }}</html>\"",
+          "extra": {}
+        }
+      ],
+      "related_ids": [],
+      "code": "LAYOUT = \"<html>{{ body|safe }}</html>\"",
+      "verdict": "likely_false_positive",
+      "severity": "info",
+      "confidence": "low",
+      "severity_rationale": [
+        "Base severity for Cross-site scripting / unescaped HTML is medium.",
+        "Downgraded to info: validation found it is probably a false positive (needs human confirmation)."
+      ],
+      "confidence_rationale": [
+        "Highest scanner confidence is low (0.35).",
+        "-0.20: no attacker-controlled source demonstrated.",
+        "Capped at 0.30: validation indicates a likely false positive.",
+        "Final score 0.15."
+      ],
+      "stride": [
+        {
+          "category": "Tampering",
+          "reasoning": "(If confirmed real) Injected markup changes the page other users see and run, altering application behaviour in their browser."
+        },
+        {
+          "category": "Spoofing",
+          "reasoning": "(If confirmed real) Script running in a victim's session can act as that victim (steal the session, submit forms)."
+        }
+      ],
+      "evidence": [
+        "Located in test code (`tests/test_security_agent.py`): template text there is test data, not served to users."
+      ],
+      "explanation": "Reported by builtin-ast (builtin-ast:jinja-safe-filter). Code context suggests this is probably a false positive; a human should confirm.",
+      "impact": "Script execution in other users' browsers: session abuse, defacement, actions performed as the victim.",
+      "remediation": "Escape output (Jinja `{{ value }}` auto-escapes; use `markupsafe.escape()` when concatenating). Avoid `|safe` and string-built HTML; render real templates with variables.",
+      "review_status": "pending - agent suggests false positive; a human must confirm before it is remembered",
+      "fingerprint": "6216832c17a3f44f",
+      "suppression": null
+    },
+    {
+      "id": "SR-018",
+      "title": "Cross-site scripting / unescaped HTML in `test_template_and_test_code_noise_is_not_reported()`",
+      "file": "tests/test_security_agent.py",
+      "line": 297,
+      "end_line": 297,
+      "vuln_class": "xss",
+      "cwe": [
+        79
+      ],
+      "sources": [
+        {
+          "scanner": "builtin-ast",
+          "rule_id": "builtin.jinja-safe-filter",
+          "severity": "medium",
+          "confidence": "low",
+          "message": "`|safe` disables Jinja auto-escaping.",
+          "line": 297,
+          "end_line": 297,
+          "cwe": [
+            79
+          ],
+          "snippet": "name = _write(tmp_path, \"tests/test_x.py\", 'T = \"{{ x|safe }}\"\\n')",
+          "extra": {}
+        }
+      ],
+      "related_ids": [],
+      "code": "name = _write(tmp_path, \"tests/test_x.py\", 'T = \"{{ x|safe }}\"\\n')",
+      "verdict": "likely_false_positive",
+      "severity": "info",
+      "confidence": "low",
+      "severity_rationale": [
+        "Base severity for Cross-site scripting / unescaped HTML is medium.",
+        "Downgraded to info: validation found it is probably a false positive (needs human confirmation)."
+      ],
+      "confidence_rationale": [
+        "Highest scanner confidence is low (0.35).",
+        "-0.20: no attacker-controlled source demonstrated.",
+        "Capped at 0.30: validation indicates a likely false positive.",
+        "Final score 0.15."
+      ],
+      "stride": [
+        {
+          "category": "Tampering",
+          "reasoning": "(If confirmed real) Injected markup changes the page other users see and run, altering application behaviour in their browser."
+        },
+        {
+          "category": "Spoofing",
+          "reasoning": "(If confirmed real) Script running in a victim's session can act as that victim (steal the session, submit forms)."
+        }
+      ],
+      "evidence": [
+        "Located in test code (`tests/test_security_agent.py`): template text there is test data, not served to users."
+      ],
+      "explanation": "Reported by builtin-ast (builtin-ast:jinja-safe-filter). Code context suggests this is probably a false positive; a human should confirm.",
+      "impact": "Script execution in other users' browsers: session abuse, defacement, actions performed as the victim.",
+      "remediation": "Escape output (Jinja `{{ value }}` auto-escapes; use `markupsafe.escape()` when concatenating). Avoid `|safe` and string-built HTML; render real templates with variables.",
+      "review_status": "pending - agent suggests false positive; a human must confirm before it is remembered",
+      "fingerprint": "26a8da21feae1e6c",
+      "suppression": null
+    }
+  ],
+  "suppressed": [],
+  "reviewer_hints": [
+    {
+      "file": "app.py",
+      "line": 114,
+      "route": "/",
+      "methods": [
+        "GET"
+      ],
+      "auth": "anonymous",
+      "hints": [
+        "no authentication decorator - confirm this endpoint is meant to be public"
+      ]
+    },
+    {
+      "file": "app.py",
+      "line": 117,
+      "route": "/register",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "auth": "anonymous",
+      "hints": [
+        "no authentication decorator - confirm this endpoint is meant to be public",
+        "state-changing method - check CSRF protection and role checks"
+      ]
+    },
+    {
+      "file": "app.py",
+      "line": 137,
+      "route": "/login",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "auth": "anonymous",
+      "hints": [
+        "no authentication decorator - confirm this endpoint is meant to be public",
+        "state-changing method - check CSRF protection and role checks"
+      ]
+    },
+    {
+      "file": "app.py",
+      "line": 155,
+      "route": "/logout",
+      "methods": [
+        "GET"
+      ],
+      "auth": "anonymous",
+      "hints": [
+        "no authentication decorator - confirm this endpoint is meant to be public"
+      ]
+    },
+    {
+      "file": "app.py",
+      "line": 171,
+      "route": "/competition/<int:cid>",
+      "methods": [
+        "GET"
+      ],
+      "auth": "authenticated",
+      "hints": [
+        "takes object id `cid` and only checks login - verify object-level authorisation (IDOR)"
+      ]
+    },
+    {
+      "file": "app.py",
+      "line": 182,
+      "route": "/challenge/<int:challenge_id>",
+      "methods": [
+        "GET"
+      ],
+      "auth": "authenticated",
+      "hints": [
+        "takes object id `challenge_id` and only checks login - verify object-level authorisation (IDOR)"
+      ]
+    },
+    {
+      "file": "app.py",
+      "line": 193,
+      "route": "/submit/<int:challenge_id>",
+      "methods": [
+        "POST"
+      ],
+      "auth": "authenticated",
+      "hints": [
+        "state-changing method - check CSRF protection and role checks"
+      ]
+    },
+    {
+      "file": "app.py",
+      "line": 212,
+      "route": "/leaderboard/<int:cid>",
+      "methods": [
+        "GET"
+      ],
+      "auth": "authenticated",
+      "hints": [
+        "takes object id `cid` and only checks login - verify object-level authorisation (IDOR)"
+      ]
+    },
+    {
+      "file": "app.py",
+      "line": 220,
+      "route": "/team/<int:team_id>",
+      "methods": [
+        "GET"
+      ],
+      "auth": "authenticated",
+      "hints": [
+        "takes object id `team_id` and only checks login - verify object-level authorisation (IDOR)"
+      ]
+    },
+    {
+      "file": "app.py",
+      "line": 228,
+      "route": "/team/join",
+      "methods": [
+        "POST"
+      ],
+      "auth": "authenticated",
+      "hints": [
+        "state-changing method - check CSRF protection and role checks"
+      ]
+    },
+    {
+      "file": "app.py",
+      "line": 237,
+      "route": "/profile",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "auth": "authenticated",
+      "hints": [
+        "state-changing method - check CSRF protection and role checks"
+      ]
+    },
+    {
+      "file": "app.py",
+      "line": 249,
+      "route": "/challenge-file/<path:filename>",
+      "methods": [
+        "GET"
+      ],
+      "auth": "authenticated",
+      "hints": [
+        "takes object id `filename` and only checks login - verify object-level authorisation (IDOR)"
+      ]
+    },
+    {
+      "file": "app.py",
+      "line": 272,
+      "route": "/manage/new",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "auth": "role:admin/author",
+      "hints": [
+        "state-changing method - check CSRF protection and role checks"
+      ]
+    },
+    {
+      "file": "app.py",
+      "line": 292,
+      "route": "/manage/announcement",
+      "methods": [
+        "POST"
+      ],
+      "auth": "role:admin/author",
+      "hints": [
+        "state-changing method - check CSRF protection and role checks"
+      ]
+    },
+    {
+      "file": "app.py",
+      "line": 305,
+      "route": "/api/challenge/<int:cid>",
+      "methods": [
+        "GET"
+      ],
+      "auth": "authenticated",
+      "hints": [
+        "takes object id `cid` and only checks login - verify object-level authorisation (IDOR)"
+      ]
+    },
+    {
+      "file": "app.py",
+      "line": 312,
+      "route": "/api/team/<int:tid>/activity",
+      "methods": [
+        "GET"
+      ],
+      "auth": "authenticated",
+      "hints": [
+        "takes object id `tid` and only checks login - verify object-level authorisation (IDOR)"
+      ]
+    }
+  ]
+}

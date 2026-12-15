@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "_comment": "Human-approved false positives only. Add entries with: python -m security_agent fp add ... Review changes to this file like code (CODEOWNERS). The CI run reads this file from the BASE branch so a PR cannot approve its own suppressions.",
+  "entries": [
+    {
+      "id": "FP-0001",
+      "scope": "exact",
+      "file": "app.py",
+      "vuln_class": "hardcoded_secret",
+      "fingerprint": "2b20a57b224037bd",
+      "code": "_secret_key = \"test-only-secret\"",
+      "rule_ids": [
+        "B105",
+        "builtin.flask-secret-key-literal"
+      ],
+      "reason": "Test-only key used only when FLASK_TESTING=1; production requires SECRET_KEY",
+      "approved_by": "Mohamed Ahmed Fathy",
+      "approved_at": "2026-12-13",
+      "expires": null
+    },
+    {
+      "id": "FP-0002",
+      "scope": "exact",
+      "file": "security_agent/scanner_builtin.py",
+      "vuln_class": "network_exposure",
+      "fingerprint": "189beebbedf133dd",
+      "code": "if isinstance(kw.get(\"host\"), ast.Constant) and kw[\"host\"].value == \"0.0.0.0\":",
+      "rule_ids": [
+        "B104"
+      ],
+      "reason": "Agent rule that only checks for the string 0.0.0.0 in scanned code. It does not bind a socket.",
+      "approved_by": "Mazen",
+      "approved_at": "2026-12-13",
+      "expires": null
+    },
+    {
+      "id": "FP-0003",
+      "scope": "exact",
+      "file": "docs/threat-model/model_build_scripts/build_tm7.py",
+      "vuln_class": "hardcoded_secret",
+      "fingerprint": "987b709586b5bc6e",
+      "code": "\"lockout or delay, so a flag with low entropy or a known format (flag{...}) can be guessed automatically and points \"",
+      "rule_ids": [
+        "security_agent.rules.cyberrange.secrets.ctf-flag-literal"
+      ],
+      "reason": "Line 286 is threat-model description text that mentions the flag{...} format. It is not a real flag. Documentation script, not deployed.",
+      "approved_by": "Mazen",
+      "approved_at": "2026-12-13",
+      "expires": null
+    },
+    {
+      "id": "FP-0004",
+      "scope": "exact",
+      "file": "docs/threat-model/model_build_scripts/build_tm7.py",
+      "vuln_class": "other",
+      "fingerprint": "1baa876d083b6d04",
+      "code": "root = ET.fromstring(s)",
+      "rule_ids": [
+        "B314"
+      ],
+      "reason": "build_tm7.py parses XML that the same script generated, not untrusted input. Documentation script, not deployed.",
+      "approved_by": "Mazen",
+      "approved_at": "2026-12-13",
+      "expires": null
+    },
+    {
+      "id": "FP-0005",
+      "scope": "exact",
+      "file": "docs/threat-model/model_build_scripts/build_tm7.py",
+      "vuln_class": "other",
+      "fingerprint": "f3a3c1c6785ae281",
+      "code": "ET.fromstring(s)  # well-formedness check",
+      "rule_ids": [
+        "B314"
+      ],
+      "reason": "Well-formedness check on XML the script just generated. Not untrusted input. Documentation script, not deployed.",
+      "approved_by": "Mazen",
+      "approved_at": "2026-12-13",
+      "expires": null
+    },
+    {
+      "id": "FP-0006",
+      "scope": "exact",
+      "file": "evidence/AUTH-04/rate_limit_demo.py",
+      "vuln_class": "other",
+      "fingerprint": "1702399301006562",
+      "code": "r = requests.post(URL, data={\"identity\": IDENTITY, \"password\": f\"wrong-guess-{i}\"})",
+      "rule_ids": [
+        "B113"
+      ],
+      "reason": "Evidence demo script for AUTH-04, run by hand against localhost. Not application code and not deployed.",
+      "approved_by": "Mazen",
+      "approved_at": "2026-12-13",
+      "expires": null
+    },
+    {
+      "id": "FP-0007",
+      "scope": "exact",
+      "file": "tests/conftest.py",
+      "vuln_class": "sql_injection",
+      "fingerprint": "838dc6ff588c2696",
+      "code": "return conn.execute(sql, params).fetchall()",
+      "rule_ids": [
+        "security_agent.rules.cyberrange.sqli.non-literal-query"
+      ],
+      "reason": "Test helper that runs SQL written by the tests with params passed separately. Not reachable from a route.",
+      "approved_by": "Mazen",
+      "approved_at": "2026-12-13",
+      "expires": null
+    }
+  ]
+}

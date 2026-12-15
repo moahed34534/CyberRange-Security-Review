@@ -1,0 +1,24 @@
+AUTH-04 - Missing rate limiting on /login
+Tested: 2026-12-12T14:11:14.121915
+Target: http://127.0.0.1:5000/login
+
+Attempt  1: status=200, response_time=0.205s, shows_invalid_credentials=True, shows_lockout_message=False
+Attempt  2: status=200, response_time=0.176s, shows_invalid_credentials=True, shows_lockout_message=False
+Attempt  3: status=200, response_time=0.142s, shows_invalid_credentials=True, shows_lockout_message=False
+Attempt  4: status=200, response_time=0.116s, shows_invalid_credentials=True, shows_lockout_message=False
+Attempt  5: status=200, response_time=0.115s, shows_invalid_credentials=True, shows_lockout_message=False
+Attempt  6: status=200, response_time=0.118s, shows_invalid_credentials=True, shows_lockout_message=False
+Attempt  7: status=200, response_time=0.136s, shows_invalid_credentials=True, shows_lockout_message=False
+Attempt  8: status=200, response_time=0.115s, shows_invalid_credentials=True, shows_lockout_message=False
+Attempt  9: status=200, response_time=0.117s, shows_invalid_credentials=True, shows_lockout_message=False
+Attempt 10: status=200, response_time=0.118s, shows_invalid_credentials=True, shows_lockout_message=False
+Attempt 11: status=200, response_time=0.115s, shows_invalid_credentials=True, shows_lockout_message=False
+Attempt 12: status=200, response_time=0.115s, shows_invalid_credentials=True, shows_lockout_message=False
+Attempt 13: status=200, response_time=0.114s, shows_invalid_credentials=True, shows_lockout_message=False
+Attempt 14: status=200, response_time=0.114s, shows_invalid_credentials=True, shows_lockout_message=False
+Attempt 15: status=200, response_time=0.115s, shows_invalid_credentials=True, shows_lockout_message=False
+Attempt 16: status=200, response_time=0.113s, shows_invalid_credentials=True, shows_lockout_message=False
+Attempt 17: status=200, response_time=0.114s, shows_invalid_credentials=True, shows_lockout_message=False
+Attempt 18: status=200, response_time=0.115s, shows_invalid_credentials=True, shows_lockout_message=False
+Attempt 19: status=200, response_time=0.116s, shows_invalid_credentials=True, shows_lockout_message=False
+Attempt 20: status=200, response_time=0.115s, shows_invalid_credentials=True, shows_lockout_message=False

@@ -1,0 +1,4 @@
+# Security review agent files are owned by the agent authors
+/security_agent/ @moahed34534 @Mazen-gt
+/.github/workflows/security-review.yml @moahed34534 @Mazen-gt
+/security_reports/ @moahed34534 @Mazen-gt

